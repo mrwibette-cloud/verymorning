@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "very-morning-shell-v1";
+const CACHE_NAME = "very-morning-shell-v2";
 const APP_ASSETS = [
   "./",
   "./index.html",

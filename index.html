@@ -170,6 +170,23 @@
     .field input:focus, .field textarea:focus, .message-form textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 3px #faeadc; }
     .full-width { grid-column: 1 / -1; }
     .form-note { margin: 6px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .record-panel { margin: 16px 0; }
+    .record-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .record-panel-head h3 { margin: 0; font-size: 13px; }
+    .record-panel-head p { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .cloud-status { display: inline-flex; align-items: center; gap: 6px; color: var(--forest); font-size: 9px; white-space: nowrap; }
+    .cloud-status:before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d29d6c; }
+    .cloud-status.connected:before { background: #6a9c74; }
+    .cloud-status.error:before { background: #c45c50; }
+    .record-progress-output { min-height: 39px; display: flex; align-items: center; gap: 10px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: #f9f2e8; }
+    .record-progress-output strong { min-width: 39px; color: var(--forest); font-size: 11px; }
+    .record-progress-output .progress-track { flex: 1; }
+    .record-share { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; border-radius: 9px; background: #f6efe3; }
+    .record-share input { margin-top: 2px; accent-color: var(--forest); }
+    .record-share label { margin: 0; color: var(--ink); font-size: 10px; }
+    .record-share small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .public-records { margin-top: 24px; }
+    .record-meta-cell { color: #77766f; font-size: 9px; line-height: 1.5; }
     .form-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
     .book-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 11px; }
     .book-card { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
@@ -207,8 +224,8 @@
     .toast { position: fixed; z-index: 30; bottom: 22px; left: 50%; max-width: calc(100vw - 32px); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; padding: 10px 14px; border-radius: 10px; color: white; background: var(--forest); font-size: 10px; transition: .2s ease; box-shadow: 0 7px 24px rgba(20,40,27,.2); }
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
     @media (max-width: 800px) {
-      .app { grid-template-columns: 1fr; }
-      .sidebar { position: sticky; z-index: 5; top: 0; height: auto; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .app { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { min-width: 0; position: sticky; z-index: 5; top: 0; height: auto; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
       .brand-mark { width: 34px; height: 34px; }
       .nav-label, .side-note { display: none; }
       .nav { display: flex; gap: 3px; margin-top: 8px; overflow-x: auto; }
@@ -245,6 +262,7 @@
       .cover-preview-wrap { width: 76px; height: 101px; }
       .cover-upload .secondary-button { grid-column: 2; justify-self: start; }
       .toolbar { align-items: flex-start; flex-direction: column; }
+      .record-panel-head { flex-direction: column; }
     }
   </style>
 </head>
@@ -276,6 +294,7 @@
         <div><div class="eyebrow" id="pageEyebrow">GOOD STORIES, BETTER PEOPLE</div><h1 id="pageTitle">함께 읽는 즐거움</h1></div>
         <div class="top-actions">
           <button class="primary-button install-button" id="installAppButton" type="button" aria-label="VERY MORNING 앱 설치">앱 설치</button>
+          <span class="cloud-status" id="cloudStatus" role="status">공유 DB 연결 확인 중</span>
           <div class="book-switcher"><label for="bookSwitcher">읽는 책</label><select id="bookSwitcher" aria-label="현재 읽는 책"></select></div>
           <div class="today"><span class="today-mark"></span><span id="todayText"></span></div>
         </div>
@@ -302,7 +321,7 @@
           </div>
         </div>
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">모임 전체 완독률</div><div class="stat-value"><b id="overallPercent">0%</b><span id="overallCompleted"></span></div></div>
+          <div class="stat-card"><div class="stat-label" id="overallLabel">모임 전체 완독률</div><div class="stat-value"><b id="overallPercent">0%</b><span id="overallCompleted"></span></div></div>
           <div class="stat-card"><div class="stat-label">가장 많이 읽은 회원</div><div class="stat-value"><b id="leaderName">—</b><span id="leaderProgress">아직 기록이 없어요</span></div></div>
           <div class="stat-card"><div class="stat-label">오늘의 읽기 기록</div><div class="stat-value"><b id="todayCompleted">0</b><span>오늘 체크한 항목</span></div></div>
         </div>
@@ -325,6 +344,23 @@
           <div class="select-wrap"><label for="memberSelect">기록할 회원</label><select id="memberSelect" aria-label="기록할 회원"></select></div>
           <button class="secondary-button" id="manageMembersButton">회원 추가 / 삭제</button>
         </div>
+        <form class="panel form-panel record-panel" id="readingRecordForm">
+          <div class="record-panel-head">
+            <div><h3>독서 진도 기록</h3><p>선택한 회원의 책, 기간, 페이지 진도를 저장합니다.</p></div>
+            <span class="cloud-status" id="recordSyncStatus">공유 DB 연결 전</span>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="recordBookTitle">책 제목</label><input id="recordBookTitle" type="text" readonly></div>
+            <div class="field"><label for="recordAuthor">저자</label><input id="recordAuthor" type="text" maxlength="100" placeholder="저자"></div>
+            <div class="field"><label for="recordStartDate">독서 시작일</label><input id="recordStartDate" type="date"></div>
+            <div class="field"><label for="recordFinishDate">완독일</label><input id="recordFinishDate" type="date"></div>
+            <div class="field"><label for="recordCurrentPage">현재 읽은 페이지</label><input id="recordCurrentPage" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+            <div class="field"><label for="recordTotalPages">전체 페이지</label><input id="recordTotalPages" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+            <div class="field"><label>독서 진행률</label><div class="record-progress-output"><strong id="recordPercent">0%</strong><div class="progress-track"><div class="progress-fill" id="recordProgressBar"></div></div></div></div>
+            <div class="field"><label>공개 설정</label><div class="record-share"><input id="recordIsPublic" type="checkbox"><div><label for="recordIsPublic">다른 회원에게 공개</label><small>로그인 없이 운영되어 공개 설정은 앱 화면 표시만 제어합니다. 기록 수정은 제한되지 않습니다.</small></div></div></div>
+          </div>
+          <div class="form-actions"><button class="primary-button" type="submit">독서 기록 저장</button></div>
+        </form>
         <div class="panel table-panel">
           <div class="table-scroll"><table><thead><tr><th>순서</th><th>목차</th><th class="check-cell">읽었어요</th></tr></thead><tbody id="chapterChecklist"></tbody></table></div>
           <div class="table-footer"><span id="personalProgressText"></span><div class="progress-track" style="width:125px"><div class="progress-fill" id="personalProgressBar"></div></div></div>
@@ -334,6 +370,10 @@
       <section id="progressPage" class="hidden">
         <div class="section-heading"><div><h2>전체 회원 진도표</h2><p>선택한 책의 읽기 현황을 한눈에 확인해요.</p></div><button class="primary-button" data-go="check">읽기 기록하기</button></div>
         <div class="panel table-panel"><div class="table-scroll"><table class="member-table"><thead><tr><th>회원</th><th>읽은 항목</th><th style="min-width:170px">진도</th><th>최근 기록</th></tr></thead><tbody id="progressTable"></tbody></table></div><div class="table-footer"><span id="groupProgressText"></span><span>가나다순 정렬</span></div></div>
+        <div class="public-records">
+          <div class="section-heading"><div><h2>회원 공개 독서 기록</h2><p>공개 설정한 기록과 현재 선택한 회원의 기록을 표시합니다.</p></div></div>
+          <div class="panel table-panel"><div class="table-scroll"><table class="member-table"><thead><tr><th>회원</th><th>책</th><th>저자</th><th>독서 기간</th><th>페이지</th><th>진도</th></tr></thead><tbody id="publicRecordsTable"></tbody></table></div></div>
+        </div>
       </section>
 
       <section id="membersPage" class="hidden">
@@ -402,6 +442,7 @@
       ];
       const initialMembers = ["나나", "보리별", "봄봄", "솜사탕", "위벳", "책갈피", "풀꽃"];
       const storageKey = "reading-club-zarathustra-v1";
+      const apiBase = "https://very-morning-data.mrwibette.workers.dev/api";
       const today = new Date();
       const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
       document.getElementById("todayText").textContent = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" }).format(today);
@@ -425,17 +466,29 @@
               return item && typeof item.id === "string" && typeof item.author === "string" && typeof item.recipient === "string" && typeof item.text === "string" && typeof item.at === "string";
             }) : [];
             const members = Array.isArray(saved.members) ? saved.members.filter(function (name) { return typeof name === "string" && name.trim(); }) : initialMembers.slice();
-            return { members: members.sort(function (a, b) { return a.localeCompare(b, "ko"); }), books: loadedBooks, activeBookId: loadedBooks.some(function (book) { return book.id === saved.activeBookId; }) ? saved.activeBookId : loadedBooks[0].id, progress: progress, messages: messages };
+            const readingRecords = Array.isArray(saved.readingRecords) ? saved.readingRecords.filter(function (record) {
+              return record && typeof record.memberName === "string" && typeof record.bookTitle === "string";
+            }) : [];
+            const pendingMemberDeletes = Array.isArray(saved.pendingMemberDeletes) ? saved.pendingMemberDeletes.filter(function (name) { return typeof name === "string"; }) : [];
+            const pendingMemberAdds = Array.isArray(saved.pendingMemberAdds)
+              ? saved.pendingMemberAdds.filter(function (name) { return typeof name === "string"; })
+              : (saved.d1MigrationDone !== true ? members.filter(function (name) { return initialMembers.indexOf(name) < 0; }) : []);
+            const pendingBookDeletes = Array.isArray(saved.pendingBookDeletes) ? saved.pendingBookDeletes.filter(function (title) { return typeof title === "string"; }) : [];
+            const pendingRecordWrites = Array.isArray(saved.pendingRecordWrites) ? saved.pendingRecordWrites.filter(function (item) {
+              return item && typeof item.memberName === "string" && typeof item.bookTitle === "string";
+            }) : [];
+            return { members: members.sort(function (a, b) { return a.localeCompare(b, "ko"); }), books: loadedBooks, activeBookId: loadedBooks.some(function (book) { return book.id === saved.activeBookId; }) ? saved.activeBookId : loadedBooks[0].id, progress: progress, messages: messages, readingRecords: readingRecords, pendingMemberDeletes: pendingMemberDeletes, pendingMemberAdds: pendingMemberAdds, pendingBookDeletes: pendingBookDeletes, pendingRecordWrites: pendingRecordWrites, d1MigrationDone: saved.d1MigrationDone === true };
           }
         } catch (error) {
           console.warn("저장한 모임 기록을 불러오지 못했습니다.", error);
         }
-        return { members: initialMembers.slice(), books: [createDefaultBook()], activeBookId: "zarathustra", progress: {}, messages: [] };
+        return { members: initialMembers.slice(), books: [createDefaultBook()], activeBookId: "zarathustra", progress: {}, messages: [], readingRecords: [], pendingMemberDeletes: [], pendingMemberAdds: [], pendingBookDeletes: [], pendingRecordWrites: [], d1MigrationDone: false };
       }
       let state = loadState();
       let currentBook = state.books.find(function (book) { return book.id === state.activeBookId; }) || state.books[0];
       let chapters = currentBook.chapters;
       let toastTimer;
+      let apiConnected = false;
       function saveState() {
         try {
           localStorage.setItem(storageKey, JSON.stringify(state));
@@ -443,6 +496,44 @@
           console.error("모임 기록을 저장하지 못했습니다.", error);
           showToast("저장에 실패했어요. 브라우저 저장 공간을 확인해주세요.");
         }
+      }
+      async function apiRequest(path, options) {
+        const requestOptions = Object.assign({ method: "GET", headers: {} }, options || {});
+        if (requestOptions.body) requestOptions.headers["Content-Type"] = "application/json";
+        const response = await fetch(apiBase + path, requestOptions);
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          throw new Error("공유 데이터베이스가 올바른 응답을 보내지 않았어요.");
+        }
+        if (!response.ok) throw new Error(payload && payload.error ? payload.error : "공유 데이터베이스 요청에 실패했어요.");
+        return payload;
+      }
+      function setCloudStatus(message, status) {
+        ["cloudStatus", "recordSyncStatus"].forEach(function (id) {
+          const element = document.getElementById(id);
+          element.textContent = message;
+          element.classList.toggle("connected", status === "connected");
+          element.classList.toggle("error", status === "error");
+        });
+      }
+      function findRecord(memberName, bookTitle) {
+        return state.readingRecords.find(function (record) { return record.memberName === memberName && record.bookTitle === bookTitle; }) || null;
+      }
+      function storeRecord(record) {
+        const index = state.readingRecords.findIndex(function (item) { return item.memberName === record.memberName && item.bookTitle === record.bookTitle; });
+        if (index >= 0) state.readingRecords[index] = record;
+        else state.readingRecords.push(record);
+      }
+      function queueRecordWrite(record) {
+        const alreadyQueued = state.pendingRecordWrites.some(function (item) {
+          return item.memberName === record.memberName && item.bookTitle === record.bookTitle;
+        });
+        if (!alreadyQueued) state.pendingRecordWrites.push({ memberName: record.memberName, bookTitle: record.bookTitle });
+      }
+      function visibleRecord(record, selectedMember) {
+        return record && (record.isPublic || record.memberName === selectedMember);
       }
       function safeText(value) {
         return String(value).replace(/[&<>"']/g, function (char) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]; });
@@ -452,7 +543,14 @@
         const values = activeProgress()[name] || {};
         const completed = chapters.reduce(function (sum, chapter, index) { return sum + (values[index] && values[index].done ? 1 : 0); }, 0);
         const last = Object.keys(values).map(function (index) { return values[index]; }).filter(function (item) { return item && item.done && item.at; }).sort(function (a, b) { return b.at.localeCompare(a.at); })[0];
-        return { completed: completed, percent: chapters.length ? Math.round(completed / chapters.length * 100) : 0, last: last ? last.at : null };
+        const record = findRecord(name, currentBook.title);
+        if (apiConnected && !visibleRecord(record, document.getElementById("memberSelect").value)) {
+          return { completed: 0, percent: 0, last: null, hidden: true };
+        }
+        const percent = record && record.totalPages > 0
+          ? record.progressPercent
+          : (chapters.length ? Math.round(completed / chapters.length * 100) : 0);
+        return { completed: completed, percent: percent, last: (last && last.at) || (record && record.updatedAt ? record.updatedAt.slice(0, 10) : null), hidden: false };
       }
       function dateLabel(dateString) {
         if (!dateString) return "기록 없음";
@@ -520,8 +618,27 @@
         renderCover();
       }
       function renderProgressTable() {
-        const sorted = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
         const tbody = document.getElementById("progressTable");
+        const selectedMember = document.getElementById("memberSelect").value;
+        if (apiConnected) {
+          const records = state.readingRecords.filter(function (record) {
+            return record.bookTitle === currentBook.title && visibleRecord(record, selectedMember);
+          }).sort(function (a, b) { return a.memberName.localeCompare(b.memberName, "ko"); });
+          tbody.innerHTML = records.length ? records.map(function (record) {
+            const localProgress = state.progress[currentBook.id] && state.progress[currentBook.id][record.memberName] || {};
+            const completed = chapters.reduce(function (sum, chapter, index) { return sum + (localProgress[index] && localProgress[index].done ? 1 : 0); }, 0);
+            const percent = record.totalPages > 0 ? record.progressPercent : (chapters.length ? Math.round(completed / chapters.length * 100) : record.progressPercent);
+            const lastDate = record.updatedAt ? record.updatedAt.slice(0, 10) : null;
+            return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(record.memberName.slice(0, 1)) + '</span>' + safeText(record.memberName) + '</div></td><td>' + completed + " / " + chapters.length + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + percent + '%"></div></div><span>' + percent + '%</span></div></td><td style="color:#90978e;font-size:10px">' + dateLabel(lastDate) + "</td></tr>";
+          }).join("") : '<tr><td colspan="4" class="empty-state">이 책의 공개 기록이 아직 없어요.</td></tr>';
+          const totalCompleted = records.reduce(function (sum, record) {
+            const values = state.progress[currentBook.id] && state.progress[currentBook.id][record.memberName] || {};
+            return sum + chapters.reduce(function (count, chapter, index) { return count + (values[index] && values[index].done ? 1 : 0); }, 0);
+          }, 0);
+          document.getElementById("groupProgressText").textContent = "공개 기록 " + records.length + "명 · " + totalCompleted + "개 목차 완료";
+          return;
+        }
+        const sorted = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
         tbody.innerHTML = sorted.length ? sorted.map(function (name) {
           const progress = memberProgress(name);
           return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(name.slice(0, 1)) + '</span>' + safeText(name) + '</div></td><td>' + progress.completed + " / " + chapters.length + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + progress.percent + '%"></div></div><span>' + progress.percent + '%</span></div></td><td style="color:#90978e;font-size:10px">' + dateLabel(progress.last) + "</td></tr>";
@@ -529,11 +646,47 @@
         const completed = sorted.reduce(function (sum, name) { return sum + memberProgress(name).completed; }, 0);
         document.getElementById("groupProgressText").textContent = "전체 " + completed + " / " + (sorted.length * chapters.length) + "개 읽음";
       }
+      function renderPublicRecords() {
+        const selectedMember = document.getElementById("memberSelect").value;
+        const records = state.readingRecords.filter(function (record) { return visibleRecord(record, selectedMember); })
+          .sort(function (a, b) { return String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")); });
+        document.getElementById("publicRecordsTable").innerHTML = records.length ? records.map(function (record) {
+          const range = [record.startedOn ? dateLabel(record.startedOn) : "", record.finishedOn ? dateLabel(record.finishedOn) : ""].filter(Boolean).join(" ~ ") || "기간 미입력";
+          const pages = record.totalPages > 0 ? record.currentPage + " / " + record.totalPages : "페이지 미입력";
+          return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(record.memberName.slice(0, 1)) + '</span>' + safeText(record.memberName) + '</div></td><td>' + safeText(record.bookTitle) + '</td><td>' + safeText(record.author || "—") + '</td><td class="record-meta-cell">' + safeText(range) + '</td><td>' + safeText(pages) + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + record.progressPercent + '%"></div></div><span>' + record.progressPercent + '%</span></div></td></tr>';
+        }).join("") : '<tr><td colspan="6" class="empty-state">표시할 공개 독서 기록이 없어요.</td></tr>';
+      }
+      function updateRecordProgressDisplay() {
+        const currentPage = Number(document.getElementById("recordCurrentPage").value) || 0;
+        const totalPages = Number(document.getElementById("recordTotalPages").value) || 0;
+        const percent = document.getElementById("recordFinishDate").value
+          ? 100
+          : (totalPages > 0
+          ? Math.min(100, Math.round(currentPage / totalPages * 100))
+          : memberProgress(document.getElementById("memberSelect").value).percent);
+        document.getElementById("recordPercent").textContent = percent + "%";
+        document.getElementById("recordProgressBar").style.width = percent + "%";
+      }
+      function renderReadingRecordForm() {
+        const memberName = document.getElementById("memberSelect").value;
+        const record = findRecord(memberName, currentBook.title);
+        document.getElementById("recordBookTitle").value = currentBook.title;
+        document.getElementById("recordAuthor").value = record ? record.author : currentBook.author;
+        document.getElementById("recordStartDate").value = record && record.startedOn || "";
+        document.getElementById("recordFinishDate").value = record && record.finishedOn || "";
+        document.getElementById("recordCurrentPage").value = record ? record.currentPage : 0;
+        document.getElementById("recordTotalPages").value = record ? record.totalPages : 0;
+        document.getElementById("recordIsPublic").checked = Boolean(record && record.isPublic);
+        updateRecordProgressDisplay();
+      }
       function renderMembersTable() {
         const sorted = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
         document.getElementById("membersTable").innerHTML = sorted.length ? sorted.map(function (name) {
           const progress = memberProgress(name);
-          return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(name.slice(0, 1)) + '</span>' + safeText(name) + '</div></td><td>' + progress.completed + " / " + chapters.length + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + progress.percent + '%"></div></div><span>' + progress.percent + '%</span></div></td><td style="text-align:right"><button class="remove-button" data-remove-member="' + safeText(name) + '">삭제</button></td></tr>';
+          const progressCells = progress.hidden
+            ? '<td colspan="2" class="record-meta-cell">공개 기록 없음</td>'
+            : '<td>' + progress.completed + " / " + chapters.length + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + progress.percent + '%"></div></div><span>' + progress.percent + '%</span></div></td>';
+          return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(name.slice(0, 1)) + '</span>' + safeText(name) + '</div></td>' + progressCells + '<td style="text-align:right"><button class="remove-button" data-remove-member="' + safeText(name) + '">삭제</button></td></tr>';
         }).join("") : '<tr><td colspan="4" class="empty-state">등록된 회원이 없어요.</td></tr>';
         document.getElementById("membersCountText").textContent = "현재 " + state.members.length + "명";
       }
@@ -566,8 +719,11 @@
       }
       function renderHome() {
         const members = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
-        const complete = members.reduce(function (sum, name) { return sum + memberProgress(name).completed; }, 0);
-        const possible = members.length * chapters.length;
+        const selectedMember = document.getElementById("memberSelect").value;
+        const visibleMembers = apiConnected ? members.filter(function (name) {
+          return visibleRecord(findRecord(name, currentBook.title), selectedMember);
+        }) : members;
+        const averageProgress = visibleMembers.reduce(function (sum, name) { return sum + memberProgress(name).percent; }, 0);
         document.getElementById("homeBookTitle").textContent = currentBook.title;
         const parts = Array.from(new Set(chapters.map(function (chapter) { return chapter.part; }).filter(function (part) { return part && part !== "목차"; })));
         document.getElementById("homeBookSubtitle").textContent = [currentBook.author, parts.length ? parts.join(" · ") : chapters.length + "개 목차"].filter(Boolean).join(" · ");
@@ -575,19 +731,20 @@
         document.getElementById("sideBookMeta").textContent = chapters.length + "개 목차 · " + members.length + "명 참여";
         document.getElementById("homeMemberCount").textContent = members.length;
         document.getElementById("homeChapterCount").textContent = chapters.length;
-        document.getElementById("overallPercent").textContent = possible ? Math.round(complete / possible * 100) + "%" : "0%";
-        document.getElementById("overallCompleted").textContent = complete + " / " + possible + " 완료";
+        document.getElementById("overallLabel").textContent = apiConnected ? "공개 + 선택 기록 완독률" : "모임 전체 완독률";
+        document.getElementById("overallPercent").textContent = visibleMembers.length ? Math.round(averageProgress / visibleMembers.length) + "%" : "0%";
+        document.getElementById("overallCompleted").textContent = visibleMembers.length + "명 · 평균 진도";
         let leader = null;
-        members.forEach(function (name) { const progress = memberProgress(name); if (!leader || progress.completed > leader.completed) leader = { name: name, completed: progress.completed }; });
-        document.getElementById("leaderName").textContent = leader && leader.completed ? leader.name : "—";
-        document.getElementById("leaderProgress").textContent = leader && leader.completed ? leader.completed + "개 읽음" : "아직 기록이 없어요";
+        visibleMembers.forEach(function (name) { const progress = memberProgress(name); if (!leader || progress.percent > leader.percent) leader = { name: name, percent: progress.percent, completed: progress.completed }; });
+        document.getElementById("leaderName").textContent = leader && leader.percent ? leader.name : "—";
+        document.getElementById("leaderProgress").textContent = leader && leader.percent ? leader.percent + "% 진행" : "아직 기록이 없어요";
         const progressMap = activeProgress();
-        const todayCount = members.reduce(function (sum, name) {
+        const todayCount = visibleMembers.reduce(function (sum, name) {
           return sum + Object.keys(progressMap[name] || {}).reduce(function (n, index) { const item = progressMap[name][index]; return n + (item && item.done && item.at === todayKey ? 1 : 0); }, 0);
         }, 0);
         document.getElementById("todayCompleted").textContent = todayCount;
         const recent = [];
-        members.forEach(function (name) {
+        visibleMembers.forEach(function (name) {
           Object.keys(progressMap[name] || {}).forEach(function (index) {
             const item = progressMap[name][index];
             if (item && item.done && item.at && chapters[Number(index)]) recent.push({ name: name, index: Number(index), at: item.at });
@@ -603,12 +760,168 @@
         renderBookSwitcher();
         renderMembersSelect();
         renderChecklist();
+        renderReadingRecordForm();
         renderProgressTable();
+        renderPublicRecords();
         renderMembersTable();
         renderMessageForm();
         renderMessages();
         renderBooks();
         renderHome();
+      }
+      function recordFromForm(memberName) {
+        const currentPage = Number(document.getElementById("recordCurrentPage").value);
+        const totalPages = Number(document.getElementById("recordTotalPages").value);
+        const chapterProgress = activeProgress()[memberName] || {};
+        const completedChapters = Object.keys(chapterProgress).filter(function (index) {
+          return chapterProgress[index] && chapterProgress[index].done;
+        }).length;
+        const percent = document.getElementById("recordFinishDate").value
+          ? 100
+          : (totalPages > 0
+            ? Math.min(100, Math.round(currentPage / totalPages * 100))
+            : (chapters.length ? Math.round(completedChapters / chapters.length * 100) : 0));
+        return {
+          memberName: memberName,
+          bookTitle: currentBook.title,
+          author: document.getElementById("recordAuthor").value.trim(),
+          startedOn: document.getElementById("recordStartDate").value || null,
+          finishedOn: document.getElementById("recordFinishDate").value || null,
+          currentPage: currentPage,
+          totalPages: totalPages,
+          progressPercent: percent,
+          isPublic: document.getElementById("recordIsPublic").checked,
+          chapterProgress: chapterProgress,
+          chapterCount: chapters.length,
+          updatedAt: new Date().toISOString()
+        };
+      }
+      async function saveRecordToServer(record) {
+        try {
+          const result = await apiRequest("/reading-records", { method: "PUT", body: JSON.stringify(record) });
+          storeRecord(result.record);
+          state.pendingRecordWrites = state.pendingRecordWrites.filter(function (item) {
+            return item.memberName !== record.memberName || item.bookTitle !== record.bookTitle;
+          });
+          apiConnected = true;
+          setCloudStatus("공유 DB 연결됨", "connected");
+          saveState();
+          return true;
+        } catch (error) {
+          apiConnected = false;
+          setCloudStatus("공유 DB 저장 실패", "error");
+          queueRecordWrite(record);
+          saveState();
+          console.error("D1 독서 기록을 저장하지 못했습니다.", error);
+          return false;
+        }
+      }
+      async function syncSharedData() {
+        const cachedRecords = state.readingRecords.slice();
+        try {
+          let remoteMembers = (await apiRequest("/members")).members;
+          for (const deletedTitle of state.pendingBookDeletes.slice()) {
+            await apiRequest("/reading-records?bookTitle=" + encodeURIComponent(deletedTitle), { method: "DELETE" });
+            state.pendingBookDeletes = state.pendingBookDeletes.filter(function (title) { return title !== deletedTitle; });
+          }
+          for (const deletedName of state.pendingMemberDeletes.slice()) {
+            await apiRequest("/members?name=" + encodeURIComponent(deletedName), { method: "DELETE" });
+            state.pendingMemberDeletes = state.pendingMemberDeletes.filter(function (name) { return name !== deletedName; });
+          }
+          remoteMembers = (await apiRequest("/members")).members;
+          for (const localName of state.pendingMemberAdds.slice()) {
+            if (remoteMembers.indexOf(localName) >= 0) {
+              state.pendingMemberAdds = state.pendingMemberAdds.filter(function (name) { return name !== localName; });
+              continue;
+            }
+            try {
+              await apiRequest("/members", { method: "POST", body: JSON.stringify({ name: localName }) });
+            } catch (error) {
+              if (error.message !== "이미 등록된 회원 이름입니다.") throw error;
+            }
+            state.pendingMemberAdds = state.pendingMemberAdds.filter(function (name) { return name !== localName; });
+          }
+          remoteMembers = (await apiRequest("/members")).members;
+          const memberSelect = document.getElementById("memberSelect");
+          const previousMember = memberSelect.value;
+          state.members = remoteMembers;
+          if (state.members.indexOf(previousMember) < 0) memberSelect.value = state.members[0] || "";
+          const selectedMember = memberSelect.value || state.members[0] || "";
+
+          if (!state.d1MigrationDone) {
+            for (const memberName of state.members) {
+              for (const book of state.books) {
+                const cached = cachedRecords.find(function (record) {
+                  return record.memberName === memberName && record.bookTitle === book.title;
+                });
+                const hasPendingWrite = state.pendingRecordWrites.some(function (item) {
+                  return item.memberName === memberName && item.bookTitle === book.title;
+                });
+                if (hasPendingWrite) continue;
+                const localProgress = state.progress[book.id] && state.progress[book.id][memberName] || {};
+                const hasLocalChecks = Object.keys(localProgress).some(function (index) {
+                  return localProgress[index] && localProgress[index].done;
+                });
+                if (!cached && !hasLocalChecks) continue;
+                const record = {
+                  memberName: memberName,
+                  bookTitle: book.title,
+                  author: cached ? cached.author : book.author,
+                  startedOn: cached ? cached.startedOn : null,
+                  finishedOn: cached ? cached.finishedOn : null,
+                  currentPage: cached ? cached.currentPage : 0,
+                  totalPages: cached ? cached.totalPages : 0,
+                  isPublic: cached ? Boolean(cached.isPublic) : false,
+                  chapterProgress: cached ? cached.chapterProgress : localProgress,
+                  chapterCount: book.chapters.length
+                };
+                const saved = await apiRequest("/reading-records", { method: "POST", body: JSON.stringify(record) });
+                storeRecord(saved.record);
+              }
+            }
+            state.d1MigrationDone = true;
+          }
+
+          for (const queuedRecord of state.pendingRecordWrites.slice()) {
+            const record = findRecord(queuedRecord.memberName, queuedRecord.bookTitle);
+            if (!record) {
+              state.pendingRecordWrites = state.pendingRecordWrites.filter(function (item) {
+                return item.memberName !== queuedRecord.memberName || item.bookTitle !== queuedRecord.bookTitle;
+              });
+              continue;
+            }
+            const recordBook = state.books.find(function (book) { return book.title === record.bookTitle; });
+            const payload = Object.assign({}, record, {
+              chapterCount: recordBook ? recordBook.chapters.length : Number(record.chapterCount) || 0
+            });
+            const saved = await apiRequest("/reading-records", { method: "PUT", body: JSON.stringify(payload) });
+            storeRecord(saved.record);
+            state.pendingRecordWrites = state.pendingRecordWrites.filter(function (item) {
+              return item.memberName !== queuedRecord.memberName || item.bookTitle !== queuedRecord.bookTitle;
+            });
+          }
+
+          const recordsPath = selectedMember
+            ? "/reading-records?member=" + encodeURIComponent(selectedMember)
+            : "/reading-records";
+          const remoteRecords = (await apiRequest(recordsPath)).records;
+          state.readingRecords = remoteRecords;
+          remoteRecords.forEach(function (record) {
+            const book = state.books.find(function (item) { return item.title === record.bookTitle; });
+            if (!book || !record.chapterProgress) return;
+            if (!state.progress[book.id]) state.progress[book.id] = {};
+            if (record.memberName === selectedMember || record.isPublic) state.progress[book.id][record.memberName] = record.chapterProgress;
+          });
+          apiConnected = true;
+          setCloudStatus("공유 DB 연결됨", "connected");
+          saveState();
+          renderAll();
+        } catch (error) {
+          apiConnected = false;
+          setCloudStatus("공유 DB 연결 안 됨", "error");
+          console.warn("D1 공유 데이터를 불러오지 못했습니다.", error);
+          renderAll();
+        }
       }
       function showPage(page) {
         const titles = {
@@ -623,7 +936,8 @@
         document.querySelectorAll(".nav button").forEach(function (button) { button.classList.toggle("active", button.dataset.page === page); });
         document.getElementById("pageEyebrow").textContent = titles[page][0];
         document.getElementById("pageTitle").textContent = titles[page][1];
-        if (page === "check") { renderChecklist(); renderCover(); }
+        if (page === "check") { renderChecklist(); renderReadingRecordForm(); renderCover(); }
+        if (page === "progress") syncSharedData();
       }
       function parseChapters(value) {
         const parsed = [];
@@ -643,6 +957,7 @@
         state.activeBookId = currentBook.id;
         saveState();
         renderAll();
+        if (apiConnected) syncSharedData();
       }
       function addBook(title, author, toc) {
         const cleanTitle = title.trim();
@@ -650,6 +965,7 @@
         if (!cleanTitle || !newChapters.length) { showToast("책 제목과 목차를 하나 이상 입력해주세요."); return; }
         if (state.books.some(function (book) { return book.title.toLocaleLowerCase() === cleanTitle.toLocaleLowerCase(); })) { showToast("이미 등록된 책 제목이에요."); return; }
         const book = { id: "book-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: cleanTitle, author: author.trim(), cover: "", chapters: newChapters };
+        state.pendingBookDeletes = state.pendingBookDeletes.filter(function (deletedTitle) { return deletedTitle !== cleanTitle; });
         state.books.push(book);
         state.progress[book.id] = {};
         activateBook(book);
@@ -657,12 +973,24 @@
         showPage("home");
         showToast("책과 목차를 저장했어요.");
       }
-      function removeBook(id) {
+      async function removeBook(id) {
         if (state.books.length <= 1) { showToast("마지막 책은 삭제할 수 없어요."); return; }
         const book = state.books.find(function (item) { return item.id === id; });
         if (!book || !window.confirm("“" + book.title + "”과 이 책의 진도를 삭제할까요?")) return;
+        if (apiConnected) {
+          try {
+            await apiRequest("/reading-records?bookTitle=" + encodeURIComponent(book.title), { method: "DELETE" });
+          } catch (error) {
+            showToast(error.message || "책의 공유 진도를 삭제하지 못했어요.");
+            return;
+          }
+        } else if (state.pendingBookDeletes.indexOf(book.title) < 0) {
+          state.pendingBookDeletes.push(book.title);
+        }
         state.books = state.books.filter(function (item) { return item.id !== id; });
         delete state.progress[id];
+        state.pendingRecordWrites = state.pendingRecordWrites.filter(function (item) { return item.bookTitle !== book.title; });
+        state.readingRecords = state.readingRecords.filter(function (record) { return record.bookTitle !== book.title; });
         if (currentBook.id === id) { currentBook = state.books[0]; chapters = currentBook.chapters; state.activeBookId = currentBook.id; }
         saveState();
         renderAll();
@@ -674,23 +1002,51 @@
         document.getElementById("newMemberName").focus();
       }
       function closeMemberModal() { document.getElementById("memberModal").classList.add("hidden"); }
-      function addMember(name) {
+      async function addMember(name) {
         const clean = name.trim();
         if (!clean) return;
         if (state.members.some(function (member) { return member.toLocaleLowerCase() === clean.toLocaleLowerCase(); })) { showToast("이미 등록된 회원 이름이에요."); return; }
+        if (apiConnected) {
+          try {
+            await apiRequest("/members", { method: "POST", body: JSON.stringify({ name: clean }) });
+            state.pendingMemberAdds = state.pendingMemberAdds.filter(function (name) { return name !== clean; });
+            state.pendingMemberDeletes = state.pendingMemberDeletes.filter(function (name) { return name !== clean; });
+          } catch (error) {
+            showToast(error.message || "회원 추가에 실패했어요.");
+            return;
+          }
+        } else {
+          if (state.pendingMemberAdds.indexOf(clean) < 0) state.pendingMemberAdds.push(clean);
+          state.pendingMemberDeletes = state.pendingMemberDeletes.filter(function (name) { return name !== clean; });
+        }
         state.members.push(clean);
         state.members.sort(function (a, b) { return a.localeCompare(b, "ko"); });
         saveState();
         renderAll();
         document.getElementById("memberSelect").value = clean;
-        renderChecklist();
+        renderAll();
         closeMemberModal();
         showToast(clean + " 회원을 추가했어요.");
       }
-      function removeMember(name) {
+      async function removeMember(name) {
         if (!window.confirm(name + " 회원을 삭제할까요? 이 회원의 책별 진도도 함께 삭제됩니다.")) return;
+        if (apiConnected) {
+          try {
+            await apiRequest("/members?name=" + encodeURIComponent(name), { method: "DELETE" });
+            state.pendingMemberDeletes = state.pendingMemberDeletes.filter(function (item) { return item !== name; });
+            state.pendingMemberAdds = state.pendingMemberAdds.filter(function (item) { return item !== name; });
+          } catch (error) {
+            showToast(error.message || "회원 삭제에 실패했어요.");
+            return;
+          }
+        } else {
+          if (state.pendingMemberDeletes.indexOf(name) < 0) state.pendingMemberDeletes.push(name);
+          state.pendingMemberAdds = state.pendingMemberAdds.filter(function (item) { return item !== name; });
+        }
         state.members = state.members.filter(function (member) { return member !== name; });
         Object.keys(state.progress).forEach(function (bookId) { if (state.progress[bookId]) delete state.progress[bookId][name]; });
+        state.pendingRecordWrites = state.pendingRecordWrites.filter(function (item) { return item.memberName !== name; });
+        state.readingRecords = state.readingRecords.filter(function (record) { return record.memberName !== name; });
         saveState();
         renderAll();
         showToast(name + " 회원을 삭제했어요.");
@@ -754,8 +1110,48 @@
           showToast(error.message || "책 표지를 불러오지 못했습니다.");
         }
       });
-      document.getElementById("memberSelect").addEventListener("change", renderChecklist);
-      document.getElementById("chapterChecklist").addEventListener("change", function (event) {
+      document.getElementById("memberSelect").addEventListener("change", function () {
+        renderAll();
+        syncSharedData();
+      });
+      document.getElementById("recordCurrentPage").addEventListener("input", updateRecordProgressDisplay);
+      document.getElementById("recordTotalPages").addEventListener("input", updateRecordProgressDisplay);
+      document.getElementById("recordFinishDate").addEventListener("change", updateRecordProgressDisplay);
+      document.getElementById("readingRecordForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const memberName = document.getElementById("memberSelect").value;
+        if (!memberName) { showToast("먼저 기록할 회원을 선택해주세요."); return; }
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        const record = recordFromForm(memberName);
+        if (!Number.isInteger(record.currentPage) || !Number.isInteger(record.totalPages) || record.currentPage < 0 || record.totalPages < 0) {
+          showToast("페이지 수는 0 이상의 정수로 입력해주세요.");
+          return;
+        }
+        if (record.totalPages > 0 && record.currentPage > record.totalPages) {
+          showToast("현재 페이지는 전체 페이지보다 클 수 없습니다.");
+          return;
+        }
+        if (record.startedOn && record.finishedOn && record.finishedOn < record.startedOn) {
+          showToast("완독일은 독서 시작일보다 빠를 수 없습니다.");
+          return;
+        }
+        currentBook.author = record.author;
+        storeRecord(record);
+        if (!apiConnected) queueRecordWrite(record);
+        saveState();
+        if (apiConnected) {
+          if (await saveRecordToServer(record)) showToast("독서 기록을 모임에 저장했어요.");
+          else showToast("이 기기에는 저장했지만 공유 저장에 실패했어요. 연결 상태를 확인해주세요.");
+        } else {
+          showToast("이 기기에 저장했어요. D1 연결 후 모임에 공유됩니다.");
+        }
+        renderAll();
+        setCloudStatus("공유 DB 연결 확인 중", "");
+        syncSharedData();
+        window.addEventListener("online", syncSharedData);
+      });
+      document.getElementById("chapterChecklist").addEventListener("change", async function (event) {
         const target = event.target;
         if (!target.matches('input[type="checkbox"][data-chapter]')) return;
         const name = document.getElementById("memberSelect").value;
@@ -765,9 +1161,14 @@
         const index = target.dataset.chapter;
         if (target.checked) state.progress[currentBook.id][name][index] = { done: true, at: todayKey };
         else delete state.progress[currentBook.id][name][index];
+        const record = recordFromForm(name);
+        storeRecord(record);
+        if (!apiConnected) queueRecordWrite(record);
         saveState();
+        const synced = apiConnected ? await saveRecordToServer(record) : false;
         renderAll();
-        showToast(target.checked ? "읽기 기록을 저장했어요." : "읽기 체크를 해제했어요.");
+        if (synced) showToast(target.checked ? "읽기 기록을 모임에 저장했어요." : "읽기 체크를 해제하고 공유했어요.");
+        else showToast(target.checked ? "읽기 기록을 이 기기에 저장했어요." : "읽기 체크를 해제했어요. D1 연결 전에는 기기별로 저장됩니다.");
       });
       document.getElementById("addMemberButton").addEventListener("click", openMemberModal);
       document.getElementById("manageMembersButton").addEventListener("click", function () { showPage("members"); });

@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5ecde">
+  <meta name="theme-color" content="#173a30">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VERY MORNING">
+  <link rel="icon" href="./app-icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./app-icon-192.png">
   <title>VERY MORNING — 책모임 기록장</title>
   <style>
     :root {
@@ -66,6 +72,8 @@
     .eyebrow { color: var(--orange); font-size: 10px; font-weight: 850; letter-spacing: .15em; }
     h1 { margin: 7px 0 0; font-size: clamp(23px, 2.8vw, 31px); letter-spacing: -.06em; line-height: 1.2; }
     .top-actions { display: flex; align-items: center; gap: 14px; }
+    .install-button { min-height: 34px; padding: 8px 11px; background: var(--orange); color: var(--ink); white-space: nowrap; }
+    .install-button:hover { background: #e85d1f; }
     .book-switcher { display: flex; align-items: center; gap: 8px; }
     .book-switcher label { color: var(--muted); font-size: 10px; white-space: nowrap; }
     select, .secondary-button {
@@ -214,6 +222,8 @@
     @media (max-width: 540px) {
       .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
       .top-actions { width: 100%; justify-content: space-between; }
+      .install-button { order: 2; }
+      .today { display: none; }
       .book-switcher { min-width: 0; flex: 1; }
       .book-switcher select { width: 100%; min-width: 0; max-width: 170px; }
       .hero { grid-template-columns: 1fr; }
@@ -265,6 +275,7 @@
       <header class="topbar">
         <div><div class="eyebrow" id="pageEyebrow">GOOD STORIES, BETTER PEOPLE</div><h1 id="pageTitle">함께 읽는 즐거움</h1></div>
         <div class="top-actions">
+          <button class="primary-button install-button" id="installAppButton" type="button" aria-label="VERY MORNING 앱 설치">앱 설치</button>
           <div class="book-switcher"><label for="bookSwitcher">읽는 책</label><select id="bookSwitcher" aria-label="현재 읽는 책"></select></div>
           <div class="today"><span class="today-mark"></span><span id="todayText"></span></div>
         </div>
@@ -787,6 +798,40 @@
         renderMessages();
         showToast("메시지를 삭제했어요.");
       });
+
+      const installButton = document.getElementById("installAppButton");
+      let installPrompt = null;
+      const isStandalone = function () {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+      };
+      installButton.hidden = isStandalone();
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+      installButton.addEventListener("click", async function () {
+        if (installPrompt) {
+          const prompt = installPrompt;
+          installPrompt = null;
+          await prompt.prompt();
+          const choice = await prompt.userChoice;
+          installButton.hidden = isStandalone();
+          if (choice.outcome === "accepted") showToast("VERY MORNING을 홈 화면에 설치했어요.");
+          return;
+        }
+        const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        showToast(isAppleMobile ? "공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택해주세요." : "브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택해주세요.");
+      });
+      window.addEventListener("appinstalled", function () {
+        installButton.hidden = true;
+        showToast("VERY MORNING 앱 설치가 완료됐어요.");
+      });
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+          console.warn("오프라인 앱 파일을 등록하지 못했습니다.", error);
+        });
+      }
 
       renderAll();
     }());

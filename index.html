@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5ecde">
+  <title>VERY MORNING — 책모임 기록장</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5ecde;
+      --paper-deep: #eee2d0;
+      --card: #fffaf1;
+      --ink: #171815;
+      --muted: #77766f;
+      --line: #e6d9c8;
+      --forest: #173a30;
+      --forest-soft: #dce5d8;
+      --orange: #f16b2b;
+      --pink: #e9a29e;
+      --shadow: 0 18px 45px rgba(48, 37, 24, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      letter-spacing: -.025em;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 29px 18px 21px;
+      background: #eee3d3; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+    .brand-mark {
+      width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%;
+      background: var(--orange); color: var(--ink); display: grid; place-items: center;
+      font-family: Georgia, serif; font-size: 19px; font-weight: 900;
+      transform: rotate(-8deg);
+    }
+    .brand-name { font: 800 13px/1.1 Georgia, "Malgun Gothic", serif; letter-spacing: .01em; }
+    .brand-caption { margin-top: 5px; color: #77766f; font-size: 9px; }
+    .nav-label { margin: 39px 11px 11px; color: #9c978e; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+    .nav { display: grid; gap: 4px; }
+    .nav button {
+      border: 0; background: transparent; padding: 11px 12px; border-radius: 10px;
+      color: #676a63; text-align: left; font-size: 12px; font-weight: 650;
+      display: flex; align-items: center; gap: 10px; transition: .17s ease;
+    }
+    .nav button:hover { background: rgba(255,255,255,.62); color: var(--ink); }
+    .nav button.active { background: var(--card); color: var(--forest); box-shadow: 0 4px 14px rgba(38,42,33,.06); }
+    .nav-icon { width: 19px; text-align: center; font-size: 15px; }
+    .side-note { position: relative; margin-top: auto; overflow: hidden; padding: 15px; border-radius: 13px; background: var(--forest); color: var(--card); }
+    .side-note:after { content: "✳"; position: absolute; right: 9px; bottom: -16px; color: var(--orange); font-size: 63px; transform: rotate(-13deg); }
+    .side-note small { display: block; color: #eac6a9; font-size: 9px; }
+    .side-note strong { position: relative; z-index: 1; display: block; margin-top: 7px; font: 16px/1.45 Georgia, "Batang", serif; }
+    .side-note span { position: relative; z-index: 1; display: block; margin-top: 11px; color: #d1d9cb; font-size: 9px; }
+    main { min-width: 0; max-width: 1500px; width: 100%; padding: 31px clamp(19px, 4vw, 58px) 55px; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
+    .eyebrow { color: var(--orange); font-size: 10px; font-weight: 850; letter-spacing: .15em; }
+    h1 { margin: 7px 0 0; font-size: clamp(23px, 2.8vw, 31px); letter-spacing: -.06em; line-height: 1.2; }
+    .top-actions { display: flex; align-items: center; gap: 14px; }
+    .book-switcher { display: flex; align-items: center; gap: 8px; }
+    .book-switcher label { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    select, .secondary-button {
+      height: 37px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--card); color: var(--ink); padding: 0 11px; font-size: 11px;
+    }
+    .book-switcher select { max-width: 185px; }
+    .today { display: flex; align-items: center; gap: 8px; color: #77766f; font-size: 10px; white-space: nowrap; }
+    .today-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    .hero {
+      position: relative; min-height: 352px; overflow: hidden; border-radius: 18px;
+      background: var(--forest); color: var(--card); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: minmax(0, 1fr) 39%;
+    }
+    .hero-copy { position: relative; z-index: 2; padding: 34px 35px; display: flex; flex-direction: column; align-items: flex-start; }
+    .hero-kicker { color: #e9b18b; font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+    .hero-title { max-width: 580px; margin: 14px 0 7px; font: 700 clamp(27px, 3.2vw, 41px)/1.18 Georgia, "Batang", serif; letter-spacing: -.045em; overflow-wrap: anywhere; }
+    .hero-author { color: #d7ddce; font-size: 11px; }
+    .hero-line { width: 56px; height: 2px; margin: 16px 0; background: var(--orange); transform: rotate(-4deg); }
+    .hero-intro { max-width: 360px; margin: 0; color: #e1e2d7; font-size: 12px; line-height: 1.75; }
+    .hero-bottom { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 22px; }
+    .hero-stat b { display: block; font-size: 20px; }
+    .hero-stat span { display: block; margin-top: 2px; color: #c9d0c3; font-size: 9px; }
+    .hero-rule { width: 1px; height: 30px; background: rgba(255,255,255,.25); }
+    .hero-art { position: relative; min-height: 352px; overflow: hidden; background: var(--paper-deep); }
+    .hero-art img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: 8% center; }
+    .hero-art:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,58,48,.15), transparent 28%); pointer-events: none; }
+    .art-sticker { position: absolute; z-index: 1; right: 14px; top: 17px; width: 74px; height: 74px; border-radius: 50%; background: var(--orange); color: var(--ink); display: grid; place-items: center; text-align: center; font: italic 11px/1.2 Georgia, serif; transform: rotate(9deg); box-shadow: 0 6px 15px rgba(30,20,10,.12); }
+    .hero-cover { position: absolute; z-index: 2; right: 15px; bottom: 14px; width: 69px; height: 94px; border: 4px solid var(--card); border-radius: 3px 8px 8px 3px; background: var(--orange); box-shadow: 0 7px 18px rgba(10,20,15,.22); overflow: hidden; transform: rotate(3deg); }
+    .hero-cover img { width: 100%; height: 100%; object-fit: cover; position: static; }
+    .hero-cover-placeholder { width: 100%; height: 100%; display: grid; place-items: center; padding: 7px; text-align: center; color: var(--ink); font: bold 10px/1.25 Georgia, serif; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin: 17px 0 29px; }
+    .stat-card { min-width: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
+    .stat-label { color: var(--muted); font-size: 10px; }
+    .stat-value { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 9px; }
+    .stat-value b { font-size: 23px; letter-spacing: -.05em; }
+    .stat-value span { color: var(--forest); font-size: 10px; font-weight: 750; text-align: right; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.045em; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .text-button { color: var(--forest); background: transparent; border: 0; font-size: 10px; font-weight: 800; padding: 8px 0; }
+    .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 5px 20px rgba(43,37,29,.025); }
+    .recent-list { padding: 3px 18px; }
+    .recent-row { display: grid; grid-template-columns: 35px minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0e9df; }
+    .recent-row:last-child { border-bottom: 0; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+    .recent-chapter { font-size: 11px; font-weight: 750; }
+    .recent-meta { margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .pill { border-radius: 100px; background: var(--forest-soft); color: var(--forest); padding: 6px 8px; font-size: 9px; font-weight: 750; white-space: nowrap; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .select-wrap { display: flex; align-items: center; gap: 9px; }
+    .select-wrap label { color: var(--muted); font-size: 10px; }
+    .secondary-button { color: var(--forest); font-weight: 750; }
+    .secondary-button:hover { border-color: #db9b70; background: #fff4e8; }
+    .primary-button { min-height: 37px; padding: 9px 13px; border: 0; border-radius: 9px; background: var(--forest); color: white; font-size: 11px; font-weight: 750; transition: .16s ease; }
+    .primary-button:hover { background: #0e2d25; transform: translateY(-1px); }
+    .table-panel { overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 530px; }
+    th { text-align: left; color: var(--muted); background: #f9f2e8; font-size: 9px; font-weight: 750; padding: 11px 15px; border-bottom: 1px solid var(--line); }
+    td { padding: 10px 15px; border-bottom: 1px solid #f1eae0; font-size: 11px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .part-row td { padding: 9px 15px; background: #f4eadb; color: var(--forest); font-size: 9px; font-weight: 850; letter-spacing: .04em; }
+    .chapter-number { color: #aaa194; font-size: 9px; width: 48px; }
+    .chapter-name { font-weight: 650; }
+    .check-cell { width: 65px; text-align: center; }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--orange); vertical-align: middle; cursor: pointer; }
+    .table-footer { display: flex; justify-content: space-between; align-items: center; gap: 13px; padding: 11px 15px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+    .progress-track { height: 6px; min-width: 80px; border-radius: 99px; overflow: hidden; background: #e8e4da; }
+    .progress-fill { height: 100%; border-radius: inherit; background: var(--orange); }
+    .member-table td, .member-table th { padding-top: 13px; padding-bottom: 13px; }
+    .member-name { display: flex; align-items: center; gap: 9px; font-weight: 750; }
+    .member-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--pink); color: var(--ink); display: grid; place-items: center; font-size: 9px; }
+    .member-progress { display: flex; align-items: center; gap: 9px; }
+    .member-progress span { min-width: 30px; color: var(--forest); font-size: 9px; }
+    .remove-button, .book-card-delete, .message-delete { border: 0; background: transparent; color: #99938b; padding: 6px 8px; border-radius: 7px; font-size: 10px; }
+    .remove-button:hover, .book-card-delete:hover, .message-delete:hover { color: #a84f46; background: #fbefec; }
+    .empty-state { padding: 30px 16px; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.7; }
+    .cover-upload { display: grid; grid-template-columns: 100px minmax(0,1fr) auto; align-items: center; gap: 15px; padding: 14px; margin-bottom: 15px; border: 1px dashed #d4c3ae; border-radius: 13px; background: #fbf5eb; }
+    .cover-preview-wrap { width: 100px; height: 120px; overflow: hidden; border-radius: 5px 10px 10px 5px; background: var(--orange); box-shadow: 3px 5px 12px rgba(31,26,18,.12); }
+    .cover-preview-wrap img { display: none; width: 100%; height: 100%; object-fit: cover; }
+    .cover-preview-wrap img.visible { display: block; }
+    .cover-placeholder { width: 100%; height: 100%; padding: 10px; display: grid; place-items: center; text-align: center; color: #33261c; font: bold 12px/1.2 Georgia, serif; }
+    .cover-preview-wrap.has-image .cover-placeholder { display: none; }
+    .cover-copy b { display: block; font-size: 11px; }
+    .cover-copy span { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .hidden { display: none !important; }
+    .form-panel { padding: 18px; margin-bottom: 18px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label { display: block; margin-bottom: 6px; color: #65655e; font-size: 10px; font-weight: 750; }
+    .field input, .field textarea, .message-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px; background: #fffdf9; color: var(--ink); outline: 0; font: inherit; font-size: 11px; }
+    .field input { height: 39px; }
+    .field textarea { min-height: 150px; resize: vertical; line-height: 1.7; }
+    .field input:focus, .field textarea:focus, .message-form textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 3px #faeadc; }
+    .full-width { grid-column: 1 / -1; }
+    .form-note { margin: 6px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .form-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .book-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 11px; }
+    .book-card { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
+    .book-card.active { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+    .book-card-row { display: flex; gap: 11px; }
+    .book-card-cover { width: 50px; height: 67px; flex: 0 0 auto; overflow: hidden; border-radius: 3px 7px 7px 3px; background: var(--orange); }
+    .book-card-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .book-card-title { margin: 1px 0 5px; font-size: 12px; line-height: 1.45; }
+    .book-card-meta { color: var(--muted); font-size: 9px; }
+    .book-card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 11px; }
+    .book-active-tag { color: var(--forest); font-size: 9px; font-weight: 800; }
+    .message-form { padding: 16px; margin-bottom: 17px; }
+    .message-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+    .message-fields label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 9px; }
+    .message-fields select { width: 100%; }
+    .message-form textarea { min-height: 78px; resize: vertical; line-height: 1.6; }
+    .message-form-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 9px; }
+    .message-list { padding: 2px 17px; }
+    .message-card { padding: 14px 0; border-bottom: 1px solid #f0e9df; }
+    .message-card:last-child { border-bottom: 0; }
+    .message-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .message-author { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 750; }
+    .message-tag { padding: 4px 7px; border-radius: 99px; background: #f7e5d7; color: #8d512e; font-size: 8px; font-weight: 750; }
+    .message-tag.memo { background: var(--forest-soft); color: var(--forest); }
+    .message-date { color: #99938b; font-size: 9px; }
+    .message-body { margin: 9px 0 6px 42px; color: #4a5049; font-size: 11px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .message-recipient { margin-left: 42px; color: #919088; font-size: 9px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 17px; background: rgba(23,35,29,.4); }
+    .modal { width: min(100%, 380px); padding: 22px; border-radius: 16px; background: var(--card); box-shadow: 0 24px 70px rgba(23,35,27,.2); }
+    .modal h3 { margin: 0 0 7px; font-size: 16px; }
+    .modal p { margin: 0 0 16px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .modal input { width: 100%; height: 41px; border: 1px solid var(--line); border-radius: 9px; padding: 0 11px; outline: 0; }
+    .modal input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px #faeadc; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
+    .toast { position: fixed; z-index: 30; bottom: 22px; left: 50%; max-width: calc(100vw - 32px); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; padding: 10px 14px; border-radius: 10px; color: white; background: var(--forest); font-size: 10px; transition: .2s ease; box-shadow: 0 7px 24px rgba(20,40,27,.2); }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: sticky; z-index: 5; top: 0; height: auto; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand-mark { width: 34px; height: 34px; }
+      .nav-label, .side-note { display: none; }
+      .nav { display: flex; gap: 3px; margin-top: 8px; overflow-x: auto; }
+      .nav button { padding: 8px 10px; white-space: nowrap; font-size: 10px; }
+      .nav-icon { width: auto; }
+      main { padding: 22px 16px 38px; }
+      .hero { grid-template-columns: minmax(0,1fr) 35%; min-height: 315px; }
+      .hero-copy { padding: 27px 24px; }
+      .hero-art { min-height: 315px; }
+    }
+    @media (max-width: 540px) {
+      .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .top-actions { width: 100%; justify-content: space-between; }
+      .book-switcher { min-width: 0; flex: 1; }
+      .book-switcher select { width: 100%; min-width: 0; max-width: 170px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { min-height: 285px; padding: 25px 22px; }
+      .hero-art { min-height: 235px; }
+      .hero-art img { object-position: 8% 37%; }
+      .hero-cover { width: 61px; height: 82px; }
+      .stats-grid { gap: 7px; margin: 12px 0 23px; }
+      .stat-card { padding: 12px 10px; }
+      .stat-label { font-size: 8px; }
+      .stat-value { flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 7px; }
+      .stat-value b { font-size: 19px; }
+      .stat-value span { font-size: 8px; text-align: left; }
+      .field-grid { grid-template-columns: 1fr; }
+      .full-width { grid-column: auto; }
+      .message-fields { grid-template-columns: 1fr 1fr; }
+      .message-fields > div:last-child { grid-column: 1 / -1; }
+      .cover-upload { grid-template-columns: 76px minmax(0,1fr); gap: 11px; }
+      .cover-preview-wrap { width: 76px; height: 101px; }
+      .cover-upload .secondary-button { grid-column: 2; justify-self: start; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div><div class="brand-name">VERY MORNING</div><div class="brand-caption">책모임 기록장</div></div>
+      </div>
+      <div class="nav-label">YOUR READING JOURNAL</div>
+      <nav class="nav" aria-label="주요 메뉴">
+        <button class="active" data-page="home"><span class="nav-icon">⌂</span> 모임 현황</button>
+        <button data-page="check"><span class="nav-icon">☑</span> 읽기 체크</button>
+        <button data-page="progress"><span class="nav-icon">▤</span> 전체 진도표</button>
+        <button data-page="members"><span class="nav-icon">♧</span> 회원 관리</button>
+        <button data-page="messages"><span class="nav-icon">♡</span> 응원 메시지</button>
+        <button data-page="books"><span class="nav-icon">▣</span> 책과 목차</button>
+      </nav>
+      <div class="side-note">
+        <small>지금 함께 읽는 책</small>
+        <strong id="sideBookTitle"></strong>
+        <span id="sideBookMeta"></span>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><div class="eyebrow" id="pageEyebrow">GOOD STORIES, BETTER PEOPLE</div><h1 id="pageTitle">함께 읽는 즐거움</h1></div>
+        <div class="top-actions">
+          <div class="book-switcher"><label for="bookSwitcher">읽는 책</label><select id="bookSwitcher" aria-label="현재 읽는 책"></select></div>
+          <div class="today"><span class="today-mark"></span><span id="todayText"></span></div>
+        </div>
+      </header>
+
+      <section id="homePage">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="hero-kicker">A LITTLE TIME FOR A GOOD STORY</div>
+            <div class="hero-title" id="homeBookTitle"></div>
+            <div class="hero-author" id="homeBookSubtitle"></div>
+            <div class="hero-line"></div>
+            <p class="hero-intro">책을 읽는 동안, 우리는 다른 삶을 만나고 조금씩 자라나요.<br>오늘 읽은 한 장을 함께 기록해요.</p>
+            <div class="hero-bottom">
+              <div class="hero-stat"><b id="homeMemberCount"></b><span>함께 읽는 사람</span></div>
+              <div class="hero-rule"></div>
+              <div class="hero-stat"><b id="homeChapterCount"></b><span>책 속의 이야기</span></div>
+            </div>
+          </div>
+          <div class="hero-art">
+            <img src="reader-illustration.png" alt="따뜻한 오렌지색 책을 읽는 독자들의 일러스트">
+            <div class="art-sticker">A brighter<br>day ☼</div>
+            <div class="hero-cover" id="heroCover"></div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">모임 전체 완독률</div><div class="stat-value"><b id="overallPercent">0%</b><span id="overallCompleted"></span></div></div>
+          <div class="stat-card"><div class="stat-label">가장 많이 읽은 회원</div><div class="stat-value"><b id="leaderName">—</b><span id="leaderProgress">아직 기록이 없어요</span></div></div>
+          <div class="stat-card"><div class="stat-label">오늘의 읽기 기록</div><div class="stat-value"><b id="todayCompleted">0</b><span>오늘 체크한 항목</span></div></div>
+        </div>
+        <div class="section-heading">
+          <div><h2>최근 읽기 기록</h2><p>회원들의 가장 최근 체크를 모아봤어요.</p></div>
+          <button class="text-button" data-go="progress">진도표 보기 →</button>
+        </div>
+        <div class="panel recent-list" id="recentList"></div>
+      </section>
+
+      <section id="checkPage" class="hidden">
+        <div class="section-heading"><div><h2>읽기 체크</h2><p>읽은 목차를 체크하면 개인 진도에 바로 반영돼요.</p></div></div>
+        <div class="cover-upload">
+          <div class="cover-preview-wrap" id="coverPreviewWrap"><div class="cover-placeholder" id="coverPlaceholder">BOOK<br>COVER</div><img id="coverPreview" alt="현재 책 표지 미리보기"></div>
+          <div class="cover-copy"><b>책 표지 추가</b><span>현재 선택한 책의 표지를 올려보세요. 표지는 이 브라우저에 저장되고 모임 현황에도 표시됩니다.</span></div>
+          <label for="bookCoverInput" class="secondary-button" style="display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap">표지 선택</label>
+          <input id="bookCoverInput" type="file" accept="image/*" class="hidden">
+        </div>
+        <div class="toolbar">
+          <div class="select-wrap"><label for="memberSelect">기록할 회원</label><select id="memberSelect" aria-label="기록할 회원"></select></div>
+          <button class="secondary-button" id="manageMembersButton">회원 추가 / 삭제</button>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-scroll"><table><thead><tr><th>순서</th><th>목차</th><th class="check-cell">읽었어요</th></tr></thead><tbody id="chapterChecklist"></tbody></table></div>
+          <div class="table-footer"><span id="personalProgressText"></span><div class="progress-track" style="width:125px"><div class="progress-fill" id="personalProgressBar"></div></div></div>
+        </div>
+      </section>
+
+      <section id="progressPage" class="hidden">
+        <div class="section-heading"><div><h2>전체 회원 진도표</h2><p>선택한 책의 읽기 현황을 한눈에 확인해요.</p></div><button class="primary-button" data-go="check">읽기 기록하기</button></div>
+        <div class="panel table-panel"><div class="table-scroll"><table class="member-table"><thead><tr><th>회원</th><th>읽은 항목</th><th style="min-width:170px">진도</th><th>최근 기록</th></tr></thead><tbody id="progressTable"></tbody></table></div><div class="table-footer"><span id="groupProgressText"></span><span>가나다순 정렬</span></div></div>
+      </section>
+
+      <section id="membersPage" class="hidden">
+        <div class="section-heading"><div><h2>함께 읽는 사람들</h2><p>회원별 읽기 기록을 관리해요.</p></div><button class="primary-button" id="addMemberButton">＋ 회원 추가</button></div>
+        <div class="panel table-panel"><div class="table-scroll"><table class="member-table"><thead><tr><th>회원 이름</th><th>읽은 항목</th><th style="min-width:160px">진도</th><th style="text-align:right">관리</th></tr></thead><tbody id="membersTable"></tbody></table></div><div class="table-footer"><span id="membersCountText"></span><span>이름순으로 표시 중</span></div></div>
+      </section>
+
+      <section id="messagesPage" class="hidden">
+        <div class="section-heading"><div><h2>마음을 나눠요</h2><p>짧은 메모도, 서로를 위한 응원도 남겨보세요.</p></div></div>
+        <form class="panel message-form" id="messageForm">
+          <div class="message-fields">
+            <div><label for="messageAuthor">보내는 사람</label><select id="messageAuthor" required></select></div>
+            <div><label for="messageRecipient">받는 사람</label><select id="messageRecipient"></select></div>
+            <div><label for="messageKind">메시지 종류</label><select id="messageKind"><option value="cheer">응원 메시지</option><option value="memo">함께 볼 메모</option></select></div>
+          </div>
+          <textarea id="messageText" maxlength="500" placeholder="따뜻한 한마디를 남겨보세요. (최대 500자)" required></textarea>
+          <div class="message-form-footer"><span class="form-note">메시지는 이 브라우저에 저장됩니다.</span><button class="primary-button" type="submit">메시지 남기기</button></div>
+        </form>
+        <div class="section-heading"><div><h2>메시지 보드</h2><p>모임에서 나눈 메모와 응원을 확인해요.</p></div></div>
+        <div class="panel message-list" id="messageList"></div>
+      </section>
+
+      <section id="booksPage" class="hidden">
+        <div class="section-heading"><div><h2>책과 목차 관리</h2><p>책과 목차를 추가하면 브라우저에 저장되어 다음에도 이어서 사용할 수 있어요.</p></div></div>
+        <form class="panel form-panel" id="bookForm">
+          <div class="field-grid">
+            <div class="field"><label for="newBookTitle">책 제목</label><input id="newBookTitle" type="text" maxlength="120" placeholder="책 제목을 입력하세요" required></div>
+            <div class="field"><label for="newBookAuthor">저자</label><input id="newBookAuthor" type="text" maxlength="100" placeholder="저자 (선택)"></div>
+            <div class="field full-width"><label for="newBookChapters">목차</label><textarea id="newBookChapters" placeholder="한 줄에 목차 하나씩 입력하세요.&#10;제1부&#10;첫 번째 이야기&#10;두 번째 이야기" required></textarea><p class="form-note">한 줄에 목차 하나씩 입력하세요. `제1부`, `제2부` 같은 줄은 구분으로 표시하고, 번호나 글머리표는 자동으로 정리합니다.</p></div>
+          </div>
+          <div class="form-actions"><button class="primary-button" type="submit">＋ 책과 목차 추가</button></div>
+        </form>
+        <div class="section-heading"><div><h2>등록한 책</h2><p>책을 선택하면 그 책의 읽기 진도를 확인할 수 있어요.</p></div></div>
+        <div class="book-library" id="bookLibrary"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="memberModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form class="modal" id="memberForm"><h3 id="modalTitle">새 회원 추가</h3><p>회원 이름을 입력하면 읽기 체크와 진도표에 추가돼요.</p><input id="newMemberName" type="text" maxlength="24" placeholder="예: 책친구" autocomplete="off" required><div class="modal-actions"><button type="button" class="secondary-button" id="cancelMember">취소</button><button type="submit" class="primary-button">추가하기</button></div></form>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const defaultChapters = [
+        { part: "제3부", title: "방랑자" }, { part: "제3부", title: "환영(幻影)과 수수께끼에 대하여" },
+        { part: "제3부", title: "원하지 않은 행복에 대하여" }, { part: "제3부", title: "해 뜨기 전에" },
+        { part: "제3부", title: "왜소하게 만드는 덕에 대하여" }, { part: "제3부", title: "감람산에서" },
+        { part: "제3부", title: "스쳐 지나감에 대하여" }, { part: "제3부", title: "배신자들에 대하여" },
+        { part: "제3부", title: "귀향" }, { part: "제3부", title: "세 가지 악에 대하여" },
+        { part: "제3부", title: "중력의 영에 대하여" }, { part: "제3부", title: "낡은 서판(書板)과 새로운 서판에 대하여" },
+        { part: "제3부", title: "치유되고 있는 자" }, { part: "제3부", title: "위대한 동경에 대하여" },
+        { part: "제3부", title: "또 다른 춤 노래" }, { part: "제3부", title: "일곱 개의 봉인(封印)" },
+        { part: "제4부 · 최종부", title: "제물로 바친 꿀" }, { part: "제4부 · 최종부", title: "긴박한 외침" },
+        { part: "제4부 · 최종부", title: "왕들과의 대화" }, { part: "제4부 · 최종부", title: "거머리" },
+        { part: "제4부 · 최종부", title: "마술사" }, { part: "제4부 · 최종부", title: "일자리를 잃음" },
+        { part: "제4부 · 최종부", title: "더없이 추악한 자" }, { part: "제4부 · 최종부", title: "제 발로 거지가 된 자" },
+        { part: "제4부 · 최종부", title: "그림자" }, { part: "제4부 · 최종부", title: "정오에" },
+        { part: "제4부 · 최종부", title: "환영 인사" }, { part: "제4부 · 최종부", title: "만찬" },
+        { part: "제4부 · 최종부", title: "차원 높은 인간에 대하여" }, { part: "제4부 · 최종부", title: "슬픔의 노래" },
+        { part: "제4부 · 최종부", title: "학문에 대하여" }, { part: "제4부 · 최종부", title: "사막의 딸들 사이에서" },
+        { part: "제4부 · 최종부", title: "일깨움" }, { part: "제4부 · 최종부", title: "나귀 축제" },
+        { part: "제4부 · 최종부", title: "밤 산책자의 노래" }, { part: "제4부 · 최종부", title: "징조" }
+      ];
+      const initialMembers = ["나나", "보리별", "봄봄", "솜사탕", "위벳", "책갈피", "풀꽃"];
+      const storageKey = "reading-club-zarathustra-v1";
+      const today = new Date();
+      const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+      document.getElementById("todayText").textContent = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" }).format(today);
+
+      function createDefaultBook() {
+        return { id: "zarathustra", title: "차라투스트라는 이렇게 말했다", author: "프리드리히 니체", chapters: defaultChapters.map(function (item) { return { part: item.part, title: item.title }; }) };
+      }
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey));
+          if (saved && typeof saved === "object") {
+            const books = Array.isArray(saved.books) ? saved.books.filter(function (book) {
+              return book && typeof book.id === "string" && typeof book.title === "string" && Array.isArray(book.chapters) && book.chapters.length && book.chapters.every(function (chapter) { return chapter && typeof chapter.title === "string"; });
+            }).map(function (book) {
+              return { id: book.id, title: book.title, author: typeof book.author === "string" ? book.author : "", cover: typeof book.cover === "string" ? book.cover : "", chapters: book.chapters.map(function (chapter) { return { part: typeof chapter.part === "string" ? chapter.part : "", title: chapter.title }; }) };
+            }) : [];
+            const loadedBooks = books.length ? books : [createDefaultBook()];
+            const oldProgress = saved.progress && typeof saved.progress === "object" ? saved.progress : {};
+            const progress = Array.isArray(saved.books) ? oldProgress : { zarathustra: oldProgress };
+            const messages = Array.isArray(saved.messages) ? saved.messages.filter(function (item) {
+              return item && typeof item.id === "string" && typeof item.author === "string" && typeof item.recipient === "string" && typeof item.text === "string" && typeof item.at === "string";
+            }) : [];
+            const members = Array.isArray(saved.members) ? saved.members.filter(function (name) { return typeof name === "string" && name.trim(); }) : initialMembers.slice();
+            return { members: members.sort(function (a, b) { return a.localeCompare(b, "ko"); }), books: loadedBooks, activeBookId: loadedBooks.some(function (book) { return book.id === saved.activeBookId; }) ? saved.activeBookId : loadedBooks[0].id, progress: progress, messages: messages };
+          }
+        } catch (error) {
+          console.warn("저장한 모임 기록을 불러오지 못했습니다.", error);
+        }
+        return { members: initialMembers.slice(), books: [createDefaultBook()], activeBookId: "zarathustra", progress: {}, messages: [] };
+      }
+      let state = loadState();
+      let currentBook = state.books.find(function (book) { return book.id === state.activeBookId; }) || state.books[0];
+      let chapters = currentBook.chapters;
+      let toastTimer;
+      function saveState() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(state));
+        } catch (error) {
+          console.error("모임 기록을 저장하지 못했습니다.", error);
+          showToast("저장에 실패했어요. 브라우저 저장 공간을 확인해주세요.");
+        }
+      }
+      function safeText(value) {
+        return String(value).replace(/[&<>"']/g, function (char) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]; });
+      }
+      function activeProgress() { return state.progress[currentBook.id] || {}; }
+      function memberProgress(name) {
+        const values = activeProgress()[name] || {};
+        const completed = chapters.reduce(function (sum, chapter, index) { return sum + (values[index] && values[index].done ? 1 : 0); }, 0);
+        const last = Object.keys(values).map(function (index) { return values[index]; }).filter(function (item) { return item && item.done && item.at; }).sort(function (a, b) { return b.at.localeCompare(a.at); })[0];
+        return { completed: completed, percent: chapters.length ? Math.round(completed / chapters.length * 100) : 0, last: last ? last.at : null };
+      }
+      function dateLabel(dateString) {
+        if (!dateString) return "기록 없음";
+        if (dateString === todayKey) return "오늘";
+        return new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric" }).format(new Date(dateString + "T00:00:00"));
+      }
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2400);
+      }
+      function renderBookSwitcher() {
+        const select = document.getElementById("bookSwitcher");
+        select.innerHTML = state.books.map(function (book) { return '<option value="' + safeText(book.id) + '">' + safeText(book.title) + "</option>"; }).join("");
+        select.value = currentBook.id;
+      }
+      function renderMembersSelect() {
+        const select = document.getElementById("memberSelect");
+        const previous = select.value;
+        select.innerHTML = state.members.map(function (name) { return '<option value="' + safeText(name) + '">' + safeText(name) + "</option>"; }).join("");
+        if (state.members.indexOf(previous) >= 0) select.value = previous;
+      }
+      function renderCover() {
+        const image = document.getElementById("coverPreview");
+        const previewWrap = document.getElementById("coverPreviewWrap");
+        const hero = document.getElementById("heroCover");
+        if (currentBook.cover) {
+          image.src = currentBook.cover;
+          image.classList.add("visible");
+          previewWrap.classList.add("has-image");
+          hero.innerHTML = '<img src="' + safeText(currentBook.cover) + '" alt="' + safeText(currentBook.title) + ' 표지">';
+        } else {
+          image.removeAttribute("src");
+          image.classList.remove("visible");
+          previewWrap.classList.remove("has-image");
+          hero.innerHTML = '<div class="hero-cover-placeholder">' + safeText(currentBook.title) + "</div>";
+        }
+      }
+      function renderChecklist() {
+        const name = document.getElementById("memberSelect").value;
+        const tbody = document.getElementById("chapterChecklist");
+        if (!name) {
+          tbody.innerHTML = '<tr><td colspan="3" class="empty-state">회원이 없어요. 먼저 회원을 추가해주세요.</td></tr>';
+          document.getElementById("personalProgressText").textContent = "0 / " + chapters.length + "개 읽음";
+          document.getElementById("personalProgressBar").style.width = "0%";
+          return;
+        }
+        const data = activeProgress()[name] || {};
+        let lastPart = "";
+        let rows = "";
+        chapters.forEach(function (chapter, index) {
+          if (chapter.part && chapter.part !== lastPart) {
+            lastPart = chapter.part;
+            rows += '<tr class="part-row"><td colspan="3">' + safeText(chapter.part) + "</td></tr>";
+          }
+          const checked = data[index] && data[index].done;
+          rows += '<tr><td class="chapter-number">' + String(index + 1).padStart(2, "0") + '</td><td class="chapter-name">' + safeText(chapter.title) + '</td><td class="check-cell"><input type="checkbox" aria-label="' + safeText(chapter.title) + ' 읽음 체크" data-chapter="' + index + '"' + (checked ? " checked" : "") + "></td></tr>";
+        });
+        tbody.innerHTML = rows || '<tr><td colspan="3" class="empty-state">등록된 목차가 없습니다.</td></tr>';
+        const progress = memberProgress(name);
+        document.getElementById("personalProgressText").textContent = progress.completed + " / " + chapters.length + "개 읽음 · " + progress.percent + "%";
+        document.getElementById("personalProgressBar").style.width = progress.percent + "%";
+        renderCover();
+      }
+      function renderProgressTable() {
+        const sorted = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
+        const tbody = document.getElementById("progressTable");
+        tbody.innerHTML = sorted.length ? sorted.map(function (name) {
+          const progress = memberProgress(name);
+          return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(name.slice(0, 1)) + '</span>' + safeText(name) + '</div></td><td>' + progress.completed + " / " + chapters.length + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + progress.percent + '%"></div></div><span>' + progress.percent + '%</span></div></td><td style="color:#90978e;font-size:10px">' + dateLabel(progress.last) + "</td></tr>";
+        }).join("") : '<tr><td colspan="4" class="empty-state">회원이 없어요. 회원을 추가해주세요.</td></tr>';
+        const completed = sorted.reduce(function (sum, name) { return sum + memberProgress(name).completed; }, 0);
+        document.getElementById("groupProgressText").textContent = "전체 " + completed + " / " + (sorted.length * chapters.length) + "개 읽음";
+      }
+      function renderMembersTable() {
+        const sorted = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
+        document.getElementById("membersTable").innerHTML = sorted.length ? sorted.map(function (name) {
+          const progress = memberProgress(name);
+          return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(name.slice(0, 1)) + '</span>' + safeText(name) + '</div></td><td>' + progress.completed + " / " + chapters.length + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + progress.percent + '%"></div></div><span>' + progress.percent + '%</span></div></td><td style="text-align:right"><button class="remove-button" data-remove-member="' + safeText(name) + '">삭제</button></td></tr>';
+        }).join("") : '<tr><td colspan="4" class="empty-state">등록된 회원이 없어요.</td></tr>';
+        document.getElementById("membersCountText").textContent = "현재 " + state.members.length + "명";
+      }
+      function renderMessageForm() {
+        const author = document.getElementById("messageAuthor");
+        const recipient = document.getElementById("messageRecipient");
+        const previousAuthor = author.value;
+        const previousRecipient = recipient.value;
+        author.innerHTML = state.members.map(function (name) { return '<option value="' + safeText(name) + '">' + safeText(name) + "</option>"; }).join("");
+        recipient.innerHTML = '<option value="all">모임 전체</option>' + state.members.map(function (name) { return '<option value="' + safeText(name) + '">' + safeText(name) + "</option>"; }).join("");
+        if (state.members.indexOf(previousAuthor) >= 0) author.value = previousAuthor;
+        if (previousRecipient === "all" || state.members.indexOf(previousRecipient) >= 0) recipient.value = previousRecipient || "all";
+      }
+      function renderMessages() {
+        const list = state.messages.slice().sort(function (a, b) { return b.at.localeCompare(a.at); });
+        document.getElementById("messageList").innerHTML = list.length ? list.map(function (item) {
+          const recipient = item.recipient === "all" ? "모임 전체에게" : safeText(item.recipient) + "에게";
+          const kind = item.kind === "memo" ? "함께 볼 메모" : "응원 메시지";
+          const date = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(item.at));
+          return '<article class="message-card"><div class="message-top"><div class="message-author"><span class="avatar">' + safeText(item.author.slice(0, 1)) + '</span>' + safeText(item.author) + '<span class="message-tag' + (item.kind === "memo" ? " memo" : "") + '">' + kind + '</span></div><div><span class="message-date">' + date + '</span> <button class="message-delete" data-delete-message="' + safeText(item.id) + '">삭제</button></div></div><div class="message-body">' + safeText(item.text) + '</div><div class="message-recipient">↳ ' + recipient + "</div></article>";
+        }).join("") : '<div class="empty-state">아직 메시지가 없어요.<br>첫 응원이나 메모를 남겨보세요!</div>';
+      }
+      function renderBooks() {
+        document.getElementById("bookLibrary").innerHTML = state.books.map(function (book) {
+          const active = book.id === currentBook.id;
+          const cover = book.cover ? '<img src="' + safeText(book.cover) + '" alt="">' : "";
+          const author = book.author ? safeText(book.author) + " · " : "";
+          return '<article class="book-card' + (active ? " active" : "") + '"><div class="book-card-row"><div class="book-card-cover">' + cover + '</div><div><h3 class="book-card-title">' + safeText(book.title) + '</h3><div class="book-card-meta">' + author + book.chapters.length + '개 목차</div></div></div><div class="book-card-actions">' + (active ? '<span class="book-active-tag">지금 읽는 책</span>' : '<button type="button" class="secondary-button" data-use-book="' + safeText(book.id) + '">이 책 읽기</button>') + (state.books.length > 1 ? '<button type="button" class="book-card-delete" data-delete-book="' + safeText(book.id) + '">삭제</button>' : "") + "</div></article>";
+        }).join("");
+      }
+      function renderHome() {
+        const members = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
+        const complete = members.reduce(function (sum, name) { return sum + memberProgress(name).completed; }, 0);
+        const possible = members.length * chapters.length;
+        document.getElementById("homeBookTitle").textContent = currentBook.title;
+        const parts = Array.from(new Set(chapters.map(function (chapter) { return chapter.part; }).filter(function (part) { return part && part !== "목차"; })));
+        document.getElementById("homeBookSubtitle").textContent = [currentBook.author, parts.length ? parts.join(" · ") : chapters.length + "개 목차"].filter(Boolean).join(" · ");
+        document.getElementById("sideBookTitle").textContent = currentBook.title;
+        document.getElementById("sideBookMeta").textContent = chapters.length + "개 목차 · " + members.length + "명 참여";
+        document.getElementById("homeMemberCount").textContent = members.length;
+        document.getElementById("homeChapterCount").textContent = chapters.length;
+        document.getElementById("overallPercent").textContent = possible ? Math.round(complete / possible * 100) + "%" : "0%";
+        document.getElementById("overallCompleted").textContent = complete + " / " + possible + " 완료";
+        let leader = null;
+        members.forEach(function (name) { const progress = memberProgress(name); if (!leader || progress.completed > leader.completed) leader = { name: name, completed: progress.completed }; });
+        document.getElementById("leaderName").textContent = leader && leader.completed ? leader.name : "—";
+        document.getElementById("leaderProgress").textContent = leader && leader.completed ? leader.completed + "개 읽음" : "아직 기록이 없어요";
+        const progressMap = activeProgress();
+        const todayCount = members.reduce(function (sum, name) {
+          return sum + Object.keys(progressMap[name] || {}).reduce(function (n, index) { const item = progressMap[name][index]; return n + (item && item.done && item.at === todayKey ? 1 : 0); }, 0);
+        }, 0);
+        document.getElementById("todayCompleted").textContent = todayCount;
+        const recent = [];
+        members.forEach(function (name) {
+          Object.keys(progressMap[name] || {}).forEach(function (index) {
+            const item = progressMap[name][index];
+            if (item && item.done && item.at && chapters[Number(index)]) recent.push({ name: name, index: Number(index), at: item.at });
+          });
+        });
+        recent.sort(function (a, b) { return b.at.localeCompare(a.at) || b.index - a.index; });
+        document.getElementById("recentList").innerHTML = recent.length ? recent.slice(0, 5).map(function (item) {
+          return '<div class="recent-row"><div class="avatar">' + safeText(item.name.slice(0, 1)) + '</div><div><div class="recent-chapter">' + safeText(chapters[item.index].title) + '</div><div class="recent-meta">' + safeText(item.name) + " · " + safeText(chapters[item.index].part || "목차") + '</div></div><span class="pill">' + dateLabel(item.at) + "</span></div>";
+        }).join("") : '<div class="empty-state">아직 읽기 기록이 없어요.<br>첫 번째 체크를 남겨보세요!</div>';
+        renderCover();
+      }
+      function renderAll() {
+        renderBookSwitcher();
+        renderMembersSelect();
+        renderChecklist();
+        renderProgressTable();
+        renderMembersTable();
+        renderMessageForm();
+        renderMessages();
+        renderBooks();
+        renderHome();
+      }
+      function showPage(page) {
+        const titles = {
+          home: ["GOOD STORIES, BETTER PEOPLE", "함께 읽는 즐거움"],
+          check: ["ONE PAGE AT A TIME", "오늘의 읽기 기록"],
+          progress: ["OUR READING JOURNEY", "우리 모임의 진도"],
+          members: ["THE PEOPLE WHO READ", "함께 읽는 사람들"],
+          messages: ["A NOTE FOR YOU", "마음을 나누는 메시지"],
+          books: ["BOOKS & CHAPTERS", "책과 목차 관리"]
+        };
+        ["home", "check", "progress", "members", "messages", "books"].forEach(function (key) { document.getElementById(key + "Page").classList.toggle("hidden", key !== page); });
+        document.querySelectorAll(".nav button").forEach(function (button) { button.classList.toggle("active", button.dataset.page === page); });
+        document.getElementById("pageEyebrow").textContent = titles[page][0];
+        document.getElementById("pageTitle").textContent = titles[page][1];
+        if (page === "check") { renderChecklist(); renderCover(); }
+      }
+      function parseChapters(value) {
+        const parsed = [];
+        let part = "목차";
+        String(value).split(/\r?\n/).forEach(function (line) {
+          let title = line.trim().replace(/^(?:(?:[-*•]\s+)|(?:\d+\s*[.)、]\s*))/, "").trim();
+          title = title.replace(/^\*+|\*+$/g, "").trim();
+          if (!title) return;
+          if (/^제?\s*\d+\s*(?:부|편|권)(?:\s*[-–—·:].*)?$/.test(title)) { part = title; return; }
+          parsed.push({ part: part, title: title });
+        });
+        return parsed;
+      }
+      function activateBook(book) {
+        currentBook = book;
+        chapters = currentBook.chapters;
+        state.activeBookId = currentBook.id;
+        saveState();
+        renderAll();
+      }
+      function addBook(title, author, toc) {
+        const cleanTitle = title.trim();
+        const newChapters = parseChapters(toc);
+        if (!cleanTitle || !newChapters.length) { showToast("책 제목과 목차를 하나 이상 입력해주세요."); return; }
+        if (state.books.some(function (book) { return book.title.toLocaleLowerCase() === cleanTitle.toLocaleLowerCase(); })) { showToast("이미 등록된 책 제목이에요."); return; }
+        const book = { id: "book-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: cleanTitle, author: author.trim(), cover: "", chapters: newChapters };
+        state.books.push(book);
+        state.progress[book.id] = {};
+        activateBook(book);
+        document.getElementById("bookForm").reset();
+        showPage("home");
+        showToast("책과 목차를 저장했어요.");
+      }
+      function removeBook(id) {
+        if (state.books.length <= 1) { showToast("마지막 책은 삭제할 수 없어요."); return; }
+        const book = state.books.find(function (item) { return item.id === id; });
+        if (!book || !window.confirm("“" + book.title + "”과 이 책의 진도를 삭제할까요?")) return;
+        state.books = state.books.filter(function (item) { return item.id !== id; });
+        delete state.progress[id];
+        if (currentBook.id === id) { currentBook = state.books[0]; chapters = currentBook.chapters; state.activeBookId = currentBook.id; }
+        saveState();
+        renderAll();
+        showToast("책을 삭제했어요.");
+      }
+      function openMemberModal() {
+        document.getElementById("memberModal").classList.remove("hidden");
+        document.getElementById("newMemberName").value = "";
+        document.getElementById("newMemberName").focus();
+      }
+      function closeMemberModal() { document.getElementById("memberModal").classList.add("hidden"); }
+      function addMember(name) {
+        const clean = name.trim();
+        if (!clean) return;
+        if (state.members.some(function (member) { return member.toLocaleLowerCase() === clean.toLocaleLowerCase(); })) { showToast("이미 등록된 회원 이름이에요."); return; }
+        state.members.push(clean);
+        state.members.sort(function (a, b) { return a.localeCompare(b, "ko"); });
+        saveState();
+        renderAll();
+        document.getElementById("memberSelect").value = clean;
+        renderChecklist();
+        closeMemberModal();
+        showToast(clean + " 회원을 추가했어요.");
+      }
+      function removeMember(name) {
+        if (!window.confirm(name + " 회원을 삭제할까요? 이 회원의 책별 진도도 함께 삭제됩니다.")) return;
+        state.members = state.members.filter(function (member) { return member !== name; });
+        Object.keys(state.progress).forEach(function (bookId) { if (state.progress[bookId]) delete state.progress[bookId][name]; });
+        saveState();
+        renderAll();
+        showToast(name + " 회원을 삭제했어요.");
+      }
+      function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onerror = function () { reject(new Error("이미지 파일을 읽지 못했습니다.")); };
+          reader.onload = function () {
+            const image = new Image();
+            image.onerror = function () { reject(new Error("이미지를 열지 못했습니다.")); };
+            image.onload = function () {
+              const maxSize = 1000;
+              const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(image.naturalWidth * scale);
+              canvas.height = Math.round(image.naturalHeight * scale);
+              const context = canvas.getContext("2d");
+              if (!context) { reject(new Error("이미지 변환을 시작하지 못했습니다.")); return; }
+              context.fillStyle = "#f5ecde";
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              context.drawImage(image, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", .82));
+            };
+            image.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.querySelectorAll(".nav button").forEach(function (button) { button.addEventListener("click", function () { showPage(button.dataset.page); }); });
+      document.querySelectorAll("[data-go]").forEach(function (button) { button.addEventListener("click", function () { showPage(button.dataset.go); }); });
+      document.getElementById("bookSwitcher").addEventListener("change", function (event) {
+        const book = state.books.find(function (item) { return item.id === event.target.value; });
+        if (book) activateBook(book);
+      });
+      document.getElementById("bookForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        addBook(document.getElementById("newBookTitle").value, document.getElementById("newBookAuthor").value, document.getElementById("newBookChapters").value);
+      });
+      document.getElementById("bookLibrary").addEventListener("click", function (event) {
+        const useButton = event.target.closest("[data-use-book]");
+        const deleteButton = event.target.closest("[data-delete-book]");
+        if (useButton) {
+          const book = state.books.find(function (item) { return item.id === useButton.dataset.useBook; });
+          if (book) { activateBook(book); showPage("home"); }
+        } else if (deleteButton) removeBook(deleteButton.dataset.deleteBook);
+      });
+      document.getElementById("bookCoverInput").addEventListener("change", async function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) { showToast("이미지 파일을 선택해주세요."); event.target.value = ""; return; }
+        try {
+          currentBook.cover = await compressImage(file);
+          saveState();
+          renderCover();
+          renderBooks();
+          showToast("책 표지를 저장했어요.");
+        } catch (error) {
+          console.error("책 표지를 불러오지 못했습니다.", error);
+          showToast(error.message || "책 표지를 불러오지 못했습니다.");
+        }
+      });
+      document.getElementById("memberSelect").addEventListener("change", renderChecklist);
+      document.getElementById("chapterChecklist").addEventListener("change", function (event) {
+        const target = event.target;
+        if (!target.matches('input[type="checkbox"][data-chapter]')) return;
+        const name = document.getElementById("memberSelect").value;
+        if (!name) return;
+        if (!state.progress[currentBook.id]) state.progress[currentBook.id] = {};
+        if (!state.progress[currentBook.id][name]) state.progress[currentBook.id][name] = {};
+        const index = target.dataset.chapter;
+        if (target.checked) state.progress[currentBook.id][name][index] = { done: true, at: todayKey };
+        else delete state.progress[currentBook.id][name][index];
+        saveState();
+        renderAll();
+        showToast(target.checked ? "읽기 기록을 저장했어요." : "읽기 체크를 해제했어요.");
+      });
+      document.getElementById("addMemberButton").addEventListener("click", openMemberModal);
+      document.getElementById("manageMembersButton").addEventListener("click", function () { showPage("members"); });
+      document.getElementById("membersTable").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-remove-member]");
+        if (button) removeMember(button.dataset.removeMember);
+      });
+      document.getElementById("memberForm").addEventListener("submit", function (event) { event.preventDefault(); addMember(document.getElementById("newMemberName").value); });
+      document.getElementById("cancelMember").addEventListener("click", closeMemberModal);
+      document.getElementById("memberModal").addEventListener("click", function (event) { if (event.target === event.currentTarget) closeMemberModal(); });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") closeMemberModal(); });
+      document.getElementById("messageForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const text = document.getElementById("messageText").value.trim();
+        if (!state.members.length) { showToast("메시지를 쓰려면 먼저 회원을 추가해주세요."); return; }
+        if (!text) { document.getElementById("messageText").focus(); return; }
+        state.messages.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), author: document.getElementById("messageAuthor").value, recipient: document.getElementById("messageRecipient").value || "all", kind: document.getElementById("messageKind").value === "memo" ? "memo" : "cheer", text: text, at: new Date().toISOString() });
+        saveState();
+        document.getElementById("messageText").value = "";
+        renderMessages();
+        showToast("메시지를 게시했어요.");
+      });
+      document.getElementById("messageList").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-delete-message]");
+        if (!button) return;
+        state.messages = state.messages.filter(function (item) { return item.id !== button.dataset.deleteMessage; });
+        saveState();
+        renderMessages();
+        showToast("메시지를 삭제했어요.");
+      });
+
+      renderAll();
+    }());
+  </script>
+</body>
+</html>

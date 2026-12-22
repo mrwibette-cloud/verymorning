@@ -6,5 +6,5 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "very-morning-progress"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "d22139d3-85ab-46c6-a690-2fc3a8629102"
 migrations_dir = "migrations"

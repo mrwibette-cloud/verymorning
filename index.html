@@ -262,9 +262,8 @@
       main { padding: 18px 14px calc(38px + env(safe-area-inset-bottom)); }
       .top-actions { align-items: stretch; gap: 9px; }
       .cloud-status { max-width: 100%; }
-      .nav { margin-right: -14px; padding-right: 14px; scrollbar-width: none; scroll-snap-type: x proximity; }
-      .nav::-webkit-scrollbar { display: none; }
-      .nav button { flex: 0 0 auto; scroll-snap-align: start; }
+      .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .nav button { min-width: 0; padding: 8px; font-size: 18px; }
       .section-heading { align-items: flex-start; gap: 10px; }
       .section-heading > button { flex: 0 0 auto; }
       .table-panel { margin-left: -2px; margin-right: -2px; }
@@ -281,7 +280,6 @@
     @media (max-width: 380px) {
       main { padding-right: 11px; padding-left: 11px; }
       .sidebar { padding-right: 11px; padding-left: 11px; }
-      .nav { margin-right: -11px; padding-right: 11px; }
       .hero-copy { padding: 22px 18px; }
       .hero-intro { font-size: 18px; }
       .stat-card { padding: 10px 8px; }

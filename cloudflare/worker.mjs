@@ -1,4 +1,5 @@
 const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_COVER_DATA_LENGTH = 700000;
 const MAX_CHAPTERS = 1000;
 
 function responseHeaders() {
@@ -65,6 +66,12 @@ function validPageCount(value) {
   return Number.isInteger(value) && value >= 0 && value <= 1000000000;
 }
 
+function validCoverData(value) {
+  return typeof value === "string" &&
+    value.length <= MAX_COVER_DATA_LENGTH &&
+    /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+
 function validateChapterProgress(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("목차별 진도 형식이 올바르지 않습니다.");
@@ -124,12 +131,38 @@ async function handleApi(request, env, url) {
   if (url.pathname === "/api/reading-records" && request.method === "GET") {
     const member = url.searchParams.get("member");
     if (member !== null && !validName(member)) return errorResponse("회원 이름이 올바르지 않습니다.", 400);
-    const statement = member
-      ? env.DB.prepare("SELECT * FROM reading_records WHERE member_name = ? OR is_public = 1 ORDER BY updated_at DESC")
-          .bind(member.trim())
-      : env.DB.prepare("SELECT * FROM reading_records WHERE is_public = 1 ORDER BY updated_at DESC");
-    const result = await statement.all();
+    const result = await env.DB.prepare("SELECT * FROM reading_records ORDER BY updated_at DESC").all();
     return jsonResponse({ records: result.results.map(normalizeRecord) });
+  }
+
+  if (url.pathname === "/api/book-covers" && request.method === "GET") {
+    const bookTitle = url.searchParams.get("bookTitle");
+    if (bookTitle !== null && (!bookTitle.trim() || bookTitle.trim().length > 120)) {
+      return errorResponse("책 제목이 올바르지 않습니다.", 400);
+    }
+    const result = bookTitle
+      ? await env.DB.prepare("SELECT book_title, cover_data_url FROM book_covers WHERE book_title = ?").bind(bookTitle.trim()).all()
+      : await env.DB.prepare("SELECT book_title, cover_data_url FROM book_covers ORDER BY book_title COLLATE NOCASE").all();
+    return jsonResponse({
+      covers: result.results.map(function (row) {
+        return { bookTitle: row.book_title, coverData: row.cover_data_url };
+      })
+    });
+  }
+
+  if (url.pathname === "/api/book-covers" && request.method === "PUT") {
+    const body = await readJson(request);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+      typeof body.bookTitle !== "string" || !body.bookTitle.trim() || body.bookTitle.trim().length > 120) {
+      return errorResponse("책 제목은 1~120자로 입력해주세요.", 400);
+    }
+    if (!validCoverData(body.coverData)) return errorResponse("표지 이미지는 JPEG, PNG 또는 WebP 형식의 700KB 이하 파일이어야 합니다.", 400);
+    const bookTitle = body.bookTitle.trim();
+    await env.DB.prepare(
+      "INSERT INTO book_covers (book_title, cover_data_url) VALUES (?, ?) " +
+      "ON CONFLICT(book_title) DO UPDATE SET cover_data_url = excluded.cover_data_url, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
+    ).bind(bookTitle, body.coverData).run();
+    return jsonResponse({ bookTitle: bookTitle });
   }
 
   if (url.pathname === "/api/reading-records" && request.method === "DELETE") {
@@ -138,6 +171,7 @@ async function handleApi(request, env, url) {
       return errorResponse("삭제할 책 제목이 올바르지 않습니다.", 400);
     }
     await env.DB.prepare("DELETE FROM reading_records WHERE book_title = ?").bind(bookTitle.trim()).run();
+    await env.DB.prepare("DELETE FROM book_covers WHERE book_title = ?").bind(bookTitle.trim()).run();
     return jsonResponse({ deletedBookTitle: bookTitle.trim() });
   }
 

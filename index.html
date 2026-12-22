@@ -2,14 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173a30">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="VERY MORNING">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="./app-icon-192.png">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./app-icon-192.png">
   <title>VERY MORNING — 책모임 기록장</title>
   <style>
     :root {
@@ -72,8 +66,6 @@
     .eyebrow { color: var(--orange); font-size: 20px; font-weight: 850; letter-spacing: .15em; }
     h1 { margin: 7px 0 0; font-size: clamp(23px, 2.8vw, 31px); letter-spacing: -.06em; line-height: 1.2; }
     .top-actions { display: flex; align-items: center; gap: 14px; }
-    .install-button { min-height: 40px; padding: 8px 11px; background: var(--orange); color: var(--ink); white-space: nowrap; }
-    .install-button:hover { background: #e85d1f; }
     .book-switcher { display: flex; align-items: center; gap: 8px; }
     .book-switcher label { color: var(--muted); font-size: 20px; white-space: nowrap; }
     select, .secondary-button {
@@ -222,10 +214,6 @@
     .modal input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px #faeadc; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
     .toast { position: fixed; z-index: 30; bottom: 22px; left: 50%; max-width: calc(100vw - 32px); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; padding: 10px 14px; border-radius: 10px; color: white; background: var(--forest); font-size: 18px; transition: .2s ease; box-shadow: 0 7px 24px rgba(20,40,27,.2); }
-    .install-guide { width: min(100%, 480px); }
-    .install-guide ul { margin: 0; padding-left: 22px; color: var(--ink); font-size: 18px; line-height: 1.65; }
-    .install-guide li + li { margin-top: 8px; }
-    .install-guide-note { margin-top: 12px !important; padding: 10px 12px; border-radius: 9px; background: #f6efe3; }
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
     @media (max-width: 800px) {
       .app { grid-template-columns: minmax(0, 1fr); }
@@ -233,7 +221,7 @@
       .brand-mark { width: 34px; height: 34px; }
       .nav-label, .side-note { display: none; }
       .nav { display: flex; gap: 3px; margin-top: 8px; overflow-x: auto; }
-      .nav button { padding: 8px 10px; white-space: nowrap; font-size: 20px; }
+      .nav button { min-height: 44px; padding: 8px 10px; white-space: nowrap; font-size: 20px; }
       .nav-icon { width: auto; }
       .topbar { align-items: flex-start; flex-direction: column; }
       .top-actions { width: 100%; flex-wrap: wrap; }
@@ -245,7 +233,6 @@
     @media (max-width: 540px) {
       .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
       .top-actions { width: 100%; justify-content: space-between; }
-      .install-button { order: 2; }
       .today { display: none; }
       .book-switcher { min-width: 0; flex: 1; }
       .book-switcher select { width: 100%; min-width: 0; max-width: 170px; }
@@ -271,6 +258,38 @@
       .cover-upload .secondary-button { grid-column: 2; justify-self: start; }
       .toolbar { align-items: flex-start; flex-direction: column; }
       .record-panel-head { flex-direction: column; }
+      .sidebar { padding-top: max(10px, env(safe-area-inset-top)); }
+      main { padding: 18px 14px calc(38px + env(safe-area-inset-bottom)); }
+      .top-actions { align-items: stretch; gap: 9px; }
+      .cloud-status { max-width: 100%; }
+      .nav { margin-right: -14px; padding-right: 14px; scrollbar-width: none; scroll-snap-type: x proximity; }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav button { flex: 0 0 auto; scroll-snap-align: start; }
+      .section-heading { align-items: flex-start; gap: 10px; }
+      .section-heading > button { flex: 0 0 auto; }
+      .table-panel { margin-left: -2px; margin-right: -2px; }
+      .table-scroll { -webkit-overflow-scrolling: touch; }
+      .table-footer { flex-wrap: wrap; }
+      .primary-button, .secondary-button, .text-button, .book-card-delete, .message-delete { min-height: 44px; }
+      .field input, .field select, .field textarea, .message-form textarea, .message-fields select { min-height: 44px; font-size: 16px; }
+      .book-switcher select, .select-wrap select { min-height: 44px; }
+      .check-cell input[type="checkbox"] { width: 26px; height: 26px; }
+      .message-form-footer { align-items: stretch; flex-direction: column; }
+      .message-form-footer button { width: 100%; }
+      .modal { max-height: calc(100dvh - 34px); overflow-y: auto; }
+    }
+    @media (max-width: 380px) {
+      main { padding-right: 11px; padding-left: 11px; }
+      .sidebar { padding-right: 11px; padding-left: 11px; }
+      .nav { margin-right: -11px; padding-right: 11px; }
+      .hero-copy { padding: 22px 18px; }
+      .hero-intro { font-size: 18px; }
+      .stat-card { padding: 10px 8px; }
+      .message-fields { grid-template-columns: 1fr; }
+      .message-fields > div:last-child { grid-column: auto; }
+      .cover-upload { grid-template-columns: 64px minmax(0,1fr); }
+      .cover-preview-wrap { width: 64px; height: 86px; }
+      .cover-upload .secondary-button { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -301,7 +320,6 @@
       <header class="topbar">
         <div><div class="eyebrow" id="pageEyebrow">GOOD STORIES, BETTER PEOPLE</div><h1 id="pageTitle">함께 읽는 즐거움</h1></div>
         <div class="top-actions">
-          <button class="primary-button install-button" id="installAppButton" type="button" aria-label="VERY MORNING 앱 설치">앱 설치</button>
           <span class="cloud-status" id="cloudStatus" role="status">공유 DB 연결 확인 중</span>
           <div class="book-switcher"><label for="bookSwitcher">읽는 책</label><select id="bookSwitcher" aria-label="현재 읽는 책"></select></div>
           <div class="today"><span class="today-mark"></span><span id="todayText"></span></div>
@@ -344,7 +362,7 @@
         <div class="section-heading"><div><h2>읽기 체크</h2><p>읽은 목차를 체크하면 개인 진도에 바로 반영돼요.</p></div></div>
         <div class="cover-upload">
           <div class="cover-preview-wrap" id="coverPreviewWrap"><div class="cover-placeholder" id="coverPlaceholder">BOOK<br>COVER</div><img id="coverPreview" alt="현재 책 표지 미리보기"></div>
-          <div class="cover-copy"><b>책 표지 추가</b><span>현재 선택한 책의 표지를 올려보세요. 표지는 이 브라우저에 저장되고 모임 현황에도 표시됩니다.</span></div>
+          <div class="cover-copy"><b>책 표지 추가</b><span>현재 선택한 책의 표지를 올려보세요. 공유 DB에 저장되면 모든 회원의 화면에 표시됩니다.</span></div>
           <label for="bookCoverInput" class="secondary-button" style="display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap">표지 선택</label>
           <input id="bookCoverInput" type="file" accept="image/*" class="hidden">
         </div>
@@ -354,7 +372,7 @@
         </div>
         <form class="panel form-panel record-panel" id="readingRecordForm">
           <div class="record-panel-head">
-            <div><h3>독서 진도 기록</h3><p>선택한 회원의 책, 기간, 페이지 진도를 저장합니다.</p></div>
+            <div><h3>독서 진도 기록</h3><p>저장한 독서 진도는 모임 회원 모두와 공유됩니다.</p></div>
             <span class="cloud-status" id="recordSyncStatus">공유 DB 연결 전</span>
           </div>
           <div class="field-grid">
@@ -365,7 +383,7 @@
             <div class="field"><label for="recordCurrentPage">현재 읽은 페이지</label><input id="recordCurrentPage" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
             <div class="field"><label for="recordTotalPages">전체 페이지</label><input id="recordTotalPages" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
             <div class="field"><label>독서 진행률</label><div class="record-progress-output"><strong id="recordPercent">0%</strong><div class="progress-track"><div class="progress-fill" id="recordProgressBar"></div></div></div></div>
-            <div class="field"><label>공개 설정</label><div class="record-share"><input id="recordIsPublic" type="checkbox"><div><label for="recordIsPublic">다른 회원에게 공개</label><small>로그인 없이 운영되어 공개 설정은 앱 화면 표시만 제어합니다. 기록 수정은 제한되지 않습니다.</small></div></div></div>
+            <div class="field"><label>함께 읽기</label><div class="record-progress-output"><span class="form-note">모든 회원의 읽기 기록이 진도표에 함께 표시됩니다.</span></div></div>
           </div>
           <div class="form-actions"><button class="primary-button" type="submit">독서 기록 저장</button></div>
         </form>
@@ -379,7 +397,7 @@
         <div class="section-heading"><div><h2>전체 회원 진도표</h2><p>선택한 책의 읽기 현황을 한눈에 확인해요.</p></div><button class="primary-button" data-go="check">읽기 기록하기</button></div>
         <div class="panel table-panel"><div class="table-scroll"><table class="member-table"><thead><tr><th>회원</th><th>읽은 항목</th><th style="min-width:170px">진도</th><th>최근 기록</th></tr></thead><tbody id="progressTable"></tbody></table></div><div class="table-footer"><span id="groupProgressText"></span><span>가나다순 정렬</span></div></div>
         <div class="public-records">
-          <div class="section-heading"><div><h2>회원 공개 독서 기록</h2><p>공개 설정한 기록과 현재 선택한 회원의 기록을 표시합니다.</p></div></div>
+          <div class="section-heading"><div><h2>회원별 독서 기록</h2><p>모임 회원들이 저장한 독서 기록을 함께 확인해요.</p></div></div>
           <div class="panel table-panel"><div class="table-scroll"><table class="member-table"><thead><tr><th>회원</th><th>책</th><th>저자</th><th>독서 기간</th><th>페이지</th><th>진도</th></tr></thead><tbody id="publicRecordsTable"></tbody></table></div></div>
         </div>
       </section>
@@ -405,7 +423,7 @@
       </section>
 
       <section id="booksPage" class="hidden">
-        <div class="section-heading"><div><h2>책과 목차 관리</h2><p>책과 목차를 추가하면 브라우저에 저장되어 다음에도 이어서 사용할 수 있어요.</p></div></div>
+        <div class="section-heading"><div><h2>책과 목차 관리</h2><p>책과 목차는 이 기기에 저장됩니다. 진도와 표지는 공유 DB에 함께 저장돼요.</p></div></div>
         <form class="panel form-panel" id="bookForm">
           <div class="field-grid">
             <div class="field"><label for="newBookTitle">책 제목</label><input id="newBookTitle" type="text" maxlength="120" placeholder="책 제목을 입력하세요" required></div>
@@ -422,19 +440,6 @@
 
   <div id="memberModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <form class="modal" id="memberForm"><h3 id="modalTitle">새 회원 추가</h3><p>회원 이름을 입력하면 읽기 체크와 진도표에 추가돼요.</p><input id="newMemberName" type="text" maxlength="24" placeholder="예: 책친구" autocomplete="off" required><div class="modal-actions"><button type="button" class="secondary-button" id="cancelMember">취소</button><button type="submit" class="primary-button">추가하기</button></div></form>
-  </div>
-  <div id="installHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
-    <div class="modal install-guide">
-      <h3 id="installHelpTitle">VERY MORNING 앱 설치</h3>
-      <p>이 브라우저에서 바로 설치할 수 없는 경우 아래 방법으로 홈 화면에 추가해 주세요.</p>
-      <ul>
-        <li><strong>iPhone / iPad:</strong> Safari의 공유 버튼을 누르고 ‘홈 화면에 추가’를 선택해요.</li>
-        <li><strong>Android:</strong> Chrome 또는 Edge 메뉴(⋮)에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택해요.</li>
-        <li><strong>컴퓨터:</strong> Chrome 또는 Edge 주소창의 설치 아이콘이나 메뉴에서 ‘VERY MORNING 설치’를 선택해요.</li>
-      </ul>
-      <p class="install-guide-note">설치 메뉴가 보이지 않으면 앱 웹사이트를 HTTPS 주소로 열고 잠시 기다린 뒤 새로고침해 주세요.</p>
-      <div class="modal-actions"><button type="button" class="primary-button" id="closeInstallHelp">확인</button></div>
-    </div>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -498,12 +503,13 @@
             const pendingRecordWrites = Array.isArray(saved.pendingRecordWrites) ? saved.pendingRecordWrites.filter(function (item) {
               return item && typeof item.memberName === "string" && typeof item.bookTitle === "string";
             }) : [];
-            return { members: members.sort(function (a, b) { return a.localeCompare(b, "ko"); }), books: loadedBooks, activeBookId: loadedBooks.some(function (book) { return book.id === saved.activeBookId; }) ? saved.activeBookId : loadedBooks[0].id, progress: progress, messages: messages, readingRecords: readingRecords, pendingMemberDeletes: pendingMemberDeletes, pendingMemberAdds: pendingMemberAdds, pendingBookDeletes: pendingBookDeletes, pendingRecordWrites: pendingRecordWrites, d1MigrationDone: saved.d1MigrationDone === true };
+            const pendingCoverWrites = Array.isArray(saved.pendingCoverWrites) ? saved.pendingCoverWrites.filter(function (title) { return typeof title === "string"; }) : [];
+            return { members: members.sort(function (a, b) { return a.localeCompare(b, "ko"); }), books: loadedBooks, activeBookId: loadedBooks.some(function (book) { return book.id === saved.activeBookId; }) ? saved.activeBookId : loadedBooks[0].id, progress: progress, messages: messages, readingRecords: readingRecords, pendingMemberDeletes: pendingMemberDeletes, pendingMemberAdds: pendingMemberAdds, pendingBookDeletes: pendingBookDeletes, pendingRecordWrites: pendingRecordWrites, pendingCoverWrites: pendingCoverWrites, d1MigrationDone: saved.d1MigrationDone === true };
           }
         } catch (error) {
           console.warn("저장한 모임 기록을 불러오지 못했습니다.", error);
         }
-        return { members: initialMembers.slice(), books: [createDefaultBook()], activeBookId: "zarathustra", progress: {}, messages: [], readingRecords: [], pendingMemberDeletes: [], pendingMemberAdds: [], pendingBookDeletes: [], pendingRecordWrites: [], d1MigrationDone: false };
+        return { members: initialMembers.slice(), books: [createDefaultBook()], activeBookId: "zarathustra", progress: {}, messages: [], readingRecords: [], pendingMemberDeletes: [], pendingMemberAdds: [], pendingBookDeletes: [], pendingRecordWrites: [], pendingCoverWrites: [], d1MigrationDone: false };
       }
       let state = loadState();
       let currentBook = state.books.find(function (book) { return book.id === state.activeBookId; }) || state.books[0];
@@ -553,8 +559,8 @@
         });
         if (!alreadyQueued) state.pendingRecordWrites.push({ memberName: record.memberName, bookTitle: record.bookTitle });
       }
-      function visibleRecord(record, selectedMember) {
-        return record && (record.isPublic || record.memberName === selectedMember);
+      function queueCoverWrite(bookTitle) {
+        if (state.pendingCoverWrites.indexOf(bookTitle) < 0) state.pendingCoverWrites.push(bookTitle);
       }
       function safeText(value) {
         return String(value).replace(/[&<>"']/g, function (char) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]; });
@@ -565,9 +571,6 @@
         const completed = chapters.reduce(function (sum, chapter, index) { return sum + (values[index] && values[index].done ? 1 : 0); }, 0);
         const last = Object.keys(values).map(function (index) { return values[index]; }).filter(function (item) { return item && item.done && item.at; }).sort(function (a, b) { return b.at.localeCompare(a.at); })[0];
         const record = findRecord(name, currentBook.title);
-        if (apiConnected && !visibleRecord(record, document.getElementById("memberSelect").value)) {
-          return { completed: 0, percent: 0, last: null, hidden: true };
-        }
         const percent = record && record.totalPages > 0
           ? record.progressPercent
           : (chapters.length ? Math.round(completed / chapters.length * 100) : 0);
@@ -640,25 +643,6 @@
       }
       function renderProgressTable() {
         const tbody = document.getElementById("progressTable");
-        const selectedMember = document.getElementById("memberSelect").value;
-        if (apiConnected) {
-          const records = state.readingRecords.filter(function (record) {
-            return record.bookTitle === currentBook.title && visibleRecord(record, selectedMember);
-          }).sort(function (a, b) { return a.memberName.localeCompare(b.memberName, "ko"); });
-          tbody.innerHTML = records.length ? records.map(function (record) {
-            const localProgress = state.progress[currentBook.id] && state.progress[currentBook.id][record.memberName] || {};
-            const completed = chapters.reduce(function (sum, chapter, index) { return sum + (localProgress[index] && localProgress[index].done ? 1 : 0); }, 0);
-            const percent = record.totalPages > 0 ? record.progressPercent : (chapters.length ? Math.round(completed / chapters.length * 100) : record.progressPercent);
-            const lastDate = record.updatedAt ? record.updatedAt.slice(0, 10) : null;
-            return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(record.memberName.slice(0, 1)) + '</span>' + safeText(record.memberName) + '</div></td><td>' + completed + " / " + chapters.length + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + percent + '%"></div></div><span>' + percent + '%</span></div></td><td style="color:#90978e;font-size:20px">' + dateLabel(lastDate) + "</td></tr>";
-          }).join("") : '<tr><td colspan="4" class="empty-state">이 책의 공개 기록이 아직 없어요.</td></tr>';
-          const totalCompleted = records.reduce(function (sum, record) {
-            const values = state.progress[currentBook.id] && state.progress[currentBook.id][record.memberName] || {};
-            return sum + chapters.reduce(function (count, chapter, index) { return count + (values[index] && values[index].done ? 1 : 0); }, 0);
-          }, 0);
-          document.getElementById("groupProgressText").textContent = "공개 기록 " + records.length + "명 · " + totalCompleted + "개 목차 완료";
-          return;
-        }
         const sorted = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
         tbody.innerHTML = sorted.length ? sorted.map(function (name) {
           const progress = memberProgress(name);
@@ -668,14 +652,13 @@
         document.getElementById("groupProgressText").textContent = "전체 " + completed + " / " + (sorted.length * chapters.length) + "개 읽음";
       }
       function renderPublicRecords() {
-        const selectedMember = document.getElementById("memberSelect").value;
-        const records = state.readingRecords.filter(function (record) { return visibleRecord(record, selectedMember); })
+        const records = state.readingRecords.slice()
           .sort(function (a, b) { return String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")); });
         document.getElementById("publicRecordsTable").innerHTML = records.length ? records.map(function (record) {
           const range = [record.startedOn ? dateLabel(record.startedOn) : "", record.finishedOn ? dateLabel(record.finishedOn) : ""].filter(Boolean).join(" ~ ") || "기간 미입력";
           const pages = record.totalPages > 0 ? record.currentPage + " / " + record.totalPages : "페이지 미입력";
           return '<tr><td><div class="member-name"><span class="member-avatar">' + safeText(record.memberName.slice(0, 1)) + '</span>' + safeText(record.memberName) + '</div></td><td>' + safeText(record.bookTitle) + '</td><td>' + safeText(record.author || "—") + '</td><td class="record-meta-cell">' + safeText(range) + '</td><td>' + safeText(pages) + '</td><td><div class="member-progress"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:' + record.progressPercent + '%"></div></div><span>' + record.progressPercent + '%</span></div></td></tr>';
-        }).join("") : '<tr><td colspan="6" class="empty-state">표시할 공개 독서 기록이 없어요.</td></tr>';
+        }).join("") : '<tr><td colspan="6" class="empty-state">표시할 독서 기록이 없어요.</td></tr>';
       }
       function updateRecordProgressDisplay() {
         const currentPage = Number(document.getElementById("recordCurrentPage").value) || 0;
@@ -697,7 +680,6 @@
         document.getElementById("recordFinishDate").value = record && record.finishedOn || "";
         document.getElementById("recordCurrentPage").value = record ? record.currentPage : 0;
         document.getElementById("recordTotalPages").value = record ? record.totalPages : 0;
-        document.getElementById("recordIsPublic").checked = Boolean(record && record.isPublic);
         updateRecordProgressDisplay();
       }
       function renderMembersTable() {
@@ -740,10 +722,7 @@
       }
       function renderHome() {
         const members = state.members.slice().sort(function (a, b) { return a.localeCompare(b, "ko"); });
-        const selectedMember = document.getElementById("memberSelect").value;
-        const visibleMembers = apiConnected ? members.filter(function (name) {
-          return visibleRecord(findRecord(name, currentBook.title), selectedMember);
-        }) : members;
+        const visibleMembers = members;
         const averageProgress = visibleMembers.reduce(function (sum, name) { return sum + memberProgress(name).percent; }, 0);
         document.getElementById("homeBookTitle").textContent = currentBook.title;
         const parts = Array.from(new Set(chapters.map(function (chapter) { return chapter.part; }).filter(function (part) { return part && part !== "목차"; })));
@@ -752,7 +731,7 @@
         document.getElementById("sideBookMeta").textContent = chapters.length + "개 목차 · " + members.length + "명 참여";
         document.getElementById("homeMemberCount").textContent = members.length;
         document.getElementById("homeChapterCount").textContent = chapters.length;
-        document.getElementById("overallLabel").textContent = apiConnected ? "공개 + 선택 기록 완독률" : "모임 전체 완독률";
+        document.getElementById("overallLabel").textContent = "모임 전체 완독률";
         document.getElementById("overallPercent").textContent = visibleMembers.length ? Math.round(averageProgress / visibleMembers.length) + "%" : "0%";
         document.getElementById("overallCompleted").textContent = visibleMembers.length + "명 · 평균 진도";
         let leader = null;
@@ -811,7 +790,7 @@
           currentPage: currentPage,
           totalPages: totalPages,
           progressPercent: percent,
-          isPublic: document.getElementById("recordIsPublic").checked,
+          isPublic: true,
           chapterProgress: chapterProgress,
           chapterCount: chapters.length,
           updatedAt: new Date().toISOString()
@@ -867,8 +846,6 @@
           const previousMember = memberSelect.value;
           state.members = remoteMembers;
           if (state.members.indexOf(previousMember) < 0) memberSelect.value = state.members[0] || "";
-          const selectedMember = memberSelect.value || state.members[0] || "";
-
           if (!state.d1MigrationDone) {
             for (const memberName of state.members) {
               for (const book of state.books) {
@@ -922,17 +899,40 @@
             });
           }
 
-          const recordsPath = selectedMember
-            ? "/reading-records?member=" + encodeURIComponent(selectedMember)
-            : "/reading-records";
-          const remoteRecords = (await apiRequest(recordsPath)).records;
+          const remoteRecords = (await apiRequest("/reading-records")).records;
           state.readingRecords = remoteRecords;
           remoteRecords.forEach(function (record) {
             const book = state.books.find(function (item) { return item.title === record.bookTitle; });
             if (!book || !record.chapterProgress) return;
             if (!state.progress[book.id]) state.progress[book.id] = {};
-            if (record.memberName === selectedMember || record.isPublic) state.progress[book.id][record.memberName] = record.chapterProgress;
+            state.progress[book.id][record.memberName] = record.chapterProgress;
           });
+
+          for (const bookTitle of state.pendingCoverWrites.slice()) {
+            const book = state.books.find(function (item) { return item.title === bookTitle; });
+            if (!book || !book.cover) {
+              state.pendingCoverWrites = state.pendingCoverWrites.filter(function (title) { return title !== bookTitle; });
+              continue;
+            }
+            await apiRequest("/book-covers", {
+              method: "PUT",
+              body: JSON.stringify({ bookTitle: book.title, coverData: book.cover })
+            });
+            state.pendingCoverWrites = state.pendingCoverWrites.filter(function (title) { return title !== bookTitle; });
+          }
+          const remoteCovers = (await apiRequest("/book-covers")).covers;
+          const remoteCoverTitles = new Set(remoteCovers.map(function (cover) { return cover.bookTitle; }));
+          remoteCovers.forEach(function (cover) {
+            const book = state.books.find(function (item) { return item.title === cover.bookTitle; });
+            if (book) book.cover = cover.coverData;
+          });
+          for (const book of state.books) {
+            if (!book.cover || remoteCoverTitles.has(book.title) || state.pendingCoverWrites.indexOf(book.title) >= 0) continue;
+            await apiRequest("/book-covers", {
+              method: "PUT",
+              body: JSON.stringify({ bookTitle: book.title, coverData: book.cover })
+            });
+          }
           apiConnected = true;
           setCloudStatus("공유 DB 연결됨", "connected");
           saveState();
@@ -1122,13 +1122,21 @@
         if (!file.type.startsWith("image/")) { showToast("이미지 파일을 선택해주세요."); event.target.value = ""; return; }
         try {
           currentBook.cover = await compressImage(file);
+          queueCoverWrite(currentBook.title);
           saveState();
           renderCover();
           renderBooks();
-          showToast("책 표지를 저장했어요.");
+          if (apiConnected) {
+            await syncSharedData();
+            showToast(apiConnected ? "책 표지를 모임과 공유했어요." : "표지를 이 기기에 저장했어요. 연결되면 모임과 공유됩니다.");
+          } else {
+            showToast("표지를 이 기기에 저장했어요. 연결되면 모임과 공유됩니다.");
+          }
         } catch (error) {
           console.error("책 표지를 불러오지 못했습니다.", error);
           showToast(error.message || "책 표지를 불러오지 못했습니다.");
+        } finally {
+          event.target.value = "";
         }
       });
       document.getElementById("memberSelect").addEventListener("change", function () {
@@ -1170,7 +1178,6 @@
         renderAll();
         setCloudStatus("공유 DB 연결 확인 중", "");
         syncSharedData();
-        window.addEventListener("online", syncSharedData);
       });
       document.getElementById("chapterChecklist").addEventListener("change", async function (event) {
         const target = event.target;
@@ -1201,10 +1208,7 @@
       document.getElementById("cancelMember").addEventListener("click", closeMemberModal);
       document.getElementById("memberModal").addEventListener("click", function (event) { if (event.target === event.currentTarget) closeMemberModal(); });
       document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-          closeMemberModal();
-          closeInstallGuide();
-        }
+        if (event.key === "Escape") closeMemberModal();
       });
       document.getElementById("messageForm").addEventListener("submit", function (event) {
         event.preventDefault();
@@ -1226,67 +1230,25 @@
         showToast("메시지를 삭제했어요.");
       });
 
-      const installButton = document.getElementById("installAppButton");
-      const installHelpModal = document.getElementById("installHelpModal");
-      let installPrompt = null;
-      let installConfirmationShown = false;
-      const isStandalone = function () {
-        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-      };
-      function closeInstallGuide() {
-        installHelpModal.classList.add("hidden");
-      }
-      function showInstallGuide() {
-        installHelpModal.classList.remove("hidden");
-        document.getElementById("closeInstallHelp").focus();
-      }
-      function showInstallConfirmation() {
-        installButton.hidden = true;
-        if (!installConfirmationShown) {
-          showToast("VERY MORNING 앱 설치가 완료됐어요.");
-          installConfirmationShown = true;
-        }
-      }
-      installButton.hidden = isStandalone();
-      window.addEventListener("beforeinstallprompt", function (event) {
-        event.preventDefault();
-        installPrompt = event;
-        installButton.hidden = false;
-      });
-      installButton.addEventListener("click", async function () {
-        const prompt = installPrompt;
-        if (!prompt) {
-          showInstallGuide();
-          return;
-        }
-        installPrompt = null;
-        installButton.disabled = true;
-        try {
-          await prompt.prompt();
-          const choice = await prompt.userChoice;
-          if (choice.outcome === "accepted") showInstallConfirmation();
-        } catch (error) {
-          console.warn("앱 설치 창을 열지 못했습니다.", error);
-          showInstallGuide();
-        } finally {
-          installButton.disabled = false;
-          if (isStandalone()) installButton.hidden = true;
-        }
-      });
-      document.getElementById("closeInstallHelp").addEventListener("click", closeInstallGuide);
-      installHelpModal.addEventListener("click", function (event) {
-        if (event.target === event.currentTarget) closeInstallGuide();
-      });
-      window.addEventListener("appinstalled", function () {
-        showInstallConfirmation();
-      });
       if ("serviceWorker" in navigator && location.protocol !== "file:") {
-        navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
-          console.warn("오프라인 앱 파일을 등록하지 못했습니다.", error);
+        navigator.serviceWorker.getRegistration("./").then(function (registration) {
+          if (!registration || registration.scope !== new URL("./", location.href).href) return false;
+          const activeScript = registration.active && new URL(registration.active.scriptURL);
+          if (!activeScript || !activeScript.pathname.endsWith("/service-worker.js")) return false;
+          return registration.unregister();
+        }).then(function (unregistered) {
+          if (!unregistered || !("caches" in window)) return;
+          return caches.keys().then(function (keys) {
+            return Promise.all(keys.filter(function (key) { return key.indexOf("very-morning-shell-") === 0; }).map(function (key) { return caches.delete(key); }));
+          });
+        }).catch(function (error) {
+          console.warn("기존 오프라인 캐시를 정리하지 못했습니다.", error);
         });
       }
 
       renderAll();
+      syncSharedData();
+      window.addEventListener("online", syncSharedData);
     }());
   </script>
 </body>
